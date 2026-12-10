@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f0f0f">
 <title>FAMEWEB</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -39,7 +37,7 @@ button{cursor:pointer;border:0}
 .content{width:100%;max-width:1500px;margin:0 auto;padding:24px 30px 60px}
 .page-heading{font-size:22px;margin:4px 0 22px}
 .feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
-.video-card{min-width:0;background:transparent}
+.video-card{min-width:0}
 .video-frame{width:100%;aspect-ratio:16/9;background:#000;border-radius:13px;overflow:hidden;cursor:pointer}
 .video-frame video{width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
 .video-info{display:flex;gap:12px;padding:12px 2px}
@@ -57,15 +55,14 @@ button{cursor:pointer;border:0}
 .action-btn{background:#292929;color:white;border-radius:18px;padding:8px 12px;font-size:13px}
 .action-btn.liked{background:#6d2452}
 .comments-area{border-top:1px solid var(--line);padding:12px 2px 4px}
-.comments-area>strong{font-size:14px}
-.comment-list{max-height:220px;overflow:auto;margin-top:8px}
+.comment-list{max-height:260px;overflow:auto;margin-top:8px}
 .comment{padding:8px 0;border-bottom:1px solid #292929;font-size:13px}
 .comment p{margin:5px 0;overflow-wrap:anywhere}
 .comment small{color:var(--muted)}
 .comment-form{display:flex;gap:8px;margin-top:10px}
 .comment-form input{flex:1;min-width:0;background:#222;color:white;border:1px solid #444;border-radius:20px;padding:10px 14px}
 .comment-form button{background:var(--accent2);color:white;border-radius:20px;padding:0 16px}
-.panel{max-width:650px;background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:16px;margin:0 auto 22px}
+.panel{max-width:800px;background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:16px;margin:0 auto 22px}
 .panel h2{margin-top:0}
 .field{width:100%;padding:13px 14px;margin:8px 0 14px;background:#222;border:1px solid #444;color:white;border-radius:9px;outline:none}
 textarea.field{min-height:110px;resize:vertical}
@@ -76,7 +73,7 @@ textarea.field{min-height:110px;resize:vertical}
 .mobile-nav{display:none}
 #logout{background:#292929;color:white;border-radius:20px;padding:10px 14px}
 .auth-modal{position:fixed;inset:0;z-index:100;background:#000b;display:grid;place-items:center;padding:18px}
-.auth-modal-card{position:relative;width:min(100%,460px);max-height:92vh;overflow:auto;background:#181818;border:1px solid #383838;border-radius:20px;padding:28px;box-shadow:0 24px 80px #0009}
+.auth-modal-card{position:relative;width:min(100%,460px);max-height:92vh;overflow:auto;background:#181818;border:1px solid #383838;border-radius:20px;padding:28px}
 .auth-modal-card h2{line-height:1.25;margin:14px 0 8px}
 .modal-close{position:absolute;right:14px;top:12px;background:#292929;color:white;border-radius:50%;width:36px;height:36px;font-size:23px}
 .maybe-later{display:block;width:100%;margin-top:12px;padding:11px;background:transparent;color:#bbb;border:1px solid #444;border-radius:22px}
@@ -86,7 +83,6 @@ textarea.field{min-height:110px;resize:vertical}
 .watch-title{font-size:21px;line-height:1.35;margin:15px 0}
 .watch-creator-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .watch-creator-copy{display:flex;flex-direction:column;min-width:100px;flex:1}
-.watch-creator-copy small{margin-top:4px}
 .watch-description{white-space:pre-wrap;background:#202020;padding:15px;border-radius:12px;margin:16px 0;line-height:1.55;overflow-wrap:anywhere}
 .suggested-wrap h3{margin:0 0 12px}
 .suggested-card{display:flex;gap:10px;margin:0 0 14px;cursor:pointer;min-width:0}
@@ -97,46 +93,45 @@ textarea.field{min-height:110px;resize:vertical}
 .suggested-copy small{display:block;color:#aaa;margin-top:6px}
 .watch-comments{margin-top:18px}
 .watch-comments h3{font-size:17px;margin:0}
+.info-page{max-width:900px;margin:0 auto;background:#181818;border:1px solid #303030;border-radius:16px;padding:28px;line-height:1.75}
+.info-page h1{font-size:28px;margin-top:0}
+.info-page h2{font-size:19px;margin-top:26px;color:#d8ccff}
+.info-page p,.info-page li{color:#ccc}
+.info-page a{color:#c4b5fd}
+.site-footer{border-top:1px solid #303030;margin-top:45px;padding:22px 8px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.site-footer button{background:transparent;color:#aaa;padding:7px}
+.site-footer button:hover{color:#fff}
 @media(max-width:1200px){.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.watch-layout{grid-template-columns:1fr}.suggested-wrap{margin-top:8px}.suggested-card{max-width:650px}}
 @media(max-width:760px){
- .topbar{height:58px;padding:0 13px;gap:10px}
- .brand{font-size:21px}
- .menu-toggle{display:block}
- .search-wrap{max-width:none}
- .search-wrap input{padding:10px 12px;min-width:0}
- .search-wrap button{padding:0 13px}
- .top-actions .primary{display:none}
- .layout{display:block}
+ .topbar{height:58px;padding:0 13px;gap:10px}.brand{font-size:21px}
+ .menu-toggle{display:block}.search-wrap{max-width:none}
+ .search-wrap input{padding:10px 12px;min-width:0}.search-wrap button{padding:0 13px}
+ .top-actions .primary{display:none}.layout{display:block}
  .sidebar{display:none}
- .sidebar.mobile-open{display:block;position:fixed;z-index:25;top:58px;bottom:62px;left:0;width:235px;height:auto;background:#151515;box-shadow:8px 0 24px #0009}
- .content{padding:18px 12px 90px}
- .feed-grid{display:block}
+ .sidebar.mobile-open{display:block;position:fixed;z-index:25;top:58px;bottom:62px;left:0;width:235px;height:auto;background:#151515}
+ .content{padding:18px 12px 90px}.feed-grid{display:block}
  .video-card{margin-bottom:24px}
  .video-frame{border-radius:0;margin-left:-12px;width:calc(100% + 24px)}
  .video-info{padding:10px 2px}
- .mobile-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;height:62px;background:#151515;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+ .mobile-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;height:62px;background:#151515;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center}
  .mobile-nav button{background:transparent;color:#ddd;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:5px 10px}
  .mobile-nav button span:first-child{font-size:20px}
- .panel{padding:18px}
- .page-heading{margin-bottom:16px}
+ .panel{padding:18px}.page-heading{margin-bottom:16px}
  .watch-player-wrap{width:calc(100% + 24px);margin-left:-12px;border-radius:0}
- .watch-title{font-size:18px}
- .watch-creator-row{gap:8px}
- .suggested-thumb{width:125px;flex-basis:125px}
- .auth-modal-card{padding:22px}
+ .watch-title{font-size:18px}.suggested-thumb{width:125px;flex-basis:125px}
+ .auth-modal-card{padding:22px}.info-page{padding:20px}
 }
 </style>
 </head>
-
 <body>
 
 <header class="topbar">
- <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+ <button class="menu-toggle" id="menuToggle">☰</button>
  <div class="brand">FAME<span>WEB</span></div>
  <div class="search-wrap">
   <input id="searchInput" placeholder="Search videos">
-  <button id="searchBtn" aria-label="Search">⌕</button>
+  <button id="searchBtn">⌕</button>
  </div>
  <div class="top-actions">
   <button class="primary" id="topUpload">＋ Create</button>
@@ -145,141 +140,220 @@ textarea.field{min-height:110px;resize:vertical}
 </header>
 
 <section id="app">
- <div class="layout">
-  <aside class="sidebar" id="sidebar">
-   <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
-   <button class="nav-btn" data-page="reels"><span class="nav-icon">▶</span>Videos</button>
-   <button class="nav-btn" data-page="upload"><span class="nav-icon">＋</span>Create</button>
-   <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>Your profile</button>
-  </aside>
+<div class="layout">
+ <aside class="sidebar" id="sidebar">
+  <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+  <button class="nav-btn" data-page="reels"><span class="nav-icon">▶</span>Videos</button>
+  <button class="nav-btn" data-page="upload"><span class="nav-icon">＋</span>Create</button>
+  <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>Your profile</button>
+ </aside>
 
-  <main class="content">
-   <p id="message" class="status"></p>
+ <main class="content">
+  <p id="message" class="status"></p>
 
-   <section id="homePage">
-    <h2 class="page-heading">Recommended videos</h2>
-    <div id="homeFeed" class="feed-grid"></div>
-   </section>
+  <section id="homePage">
+   <h2 class="page-heading">Recommended videos</h2>
+   <div id="homeFeed" class="feed-grid"></div>
+  </section>
 
-   <section id="reelsPage" class="hidden">
-    <h2 class="page-heading">Latest videos</h2>
-    <div id="reelsFeed" class="feed-grid"></div>
-   </section>
+  <section id="reelsPage" class="hidden">
+   <h2 class="page-heading">Latest videos</h2>
+   <div id="reelsFeed" class="feed-grid"></div>
+  </section>
 
-   <section id="uploadPage" class="hidden">
-    <div class="panel">
-     <h2>Upload a video</h2>
-     <p class="muted">Share a video with the FAMEWEB community.</p>
-     <input class="field" id="title" placeholder="Video title">
-     <textarea class="field" id="description" placeholder="Tell viewers about your video"></textarea>
-     <label class="muted" for="videoFile">Select MP4 video (maximum 50 MB)</label>
-     <input class="field" id="videoFile" type="file" accept="video/mp4">
-     <button class="primary" id="upload">Upload video</button>
+  <section id="uploadPage" class="hidden">
+   <div class="panel">
+    <h2>Upload a video</h2>
+    <p class="muted">Share a video with the FAMEWEB community.</p>
+    <input class="field" id="title" placeholder="Video title">
+    <textarea class="field" id="description" placeholder="Tell viewers about your video"></textarea>
+    <label class="muted" for="videoFile">Select MP4 video (maximum 50 MB)</label>
+    <input class="field" id="videoFile" type="file" accept="video/mp4">
+    <button class="primary" id="upload">Upload video</button>
+   </div>
+  </section>
+
+  <section id="profilePage" class="hidden">
+   <div class="panel">
+    <div class="profile-head">
+     <div class="avatar" id="profileAvatar">F</div>
+     <div><h2 id="profileUsername">Your profile</h2><p class="muted" id="profileEmail"></p></div>
     </div>
-   </section>
+    <div class="profile-stats">
+     <span><b id="myFollowerCount">0</b> Followers</span>
+     <span><b id="myFollowingCount">0</b> Following</span>
+    </div>
+    <button class="primary" id="editProfileBtn">Edit profile</button>
+   </div>
 
-   <section id="profilePage" class="hidden">
-    <div class="panel">
-     <div class="profile-head">
-      <div class="avatar" id="profileAvatar">F</div>
-      <div>
-       <h2 id="profileUsername">Your profile</h2>
-       <p class="muted" id="profileEmail"></p>
-      </div>
+   <div class="panel hidden" id="editProfilePanel">
+    <h2>Edit profile</h2>
+    <label class="muted">Username</label>
+    <input class="field" id="editUsername" maxlength="30" placeholder="Username">
+    <label class="muted">Name</label>
+    <input class="field" id="editFullName" maxlength="60" placeholder="Your name">
+    <label class="muted">Channel logo</label>
+    <input class="field" id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+    <button class="primary" id="saveProfileBtn">Save changes</button>
+    <button class="ghost" id="cancelProfileBtn">Cancel</button>
+    <p class="muted">JPG, PNG or WebP, maximum 3 MB.</p>
+   </div>
+   <h2 class="page-heading">Your videos</h2>
+   <div id="myVideos" class="feed-grid"></div>
+  </section>
+
+  <section id="channelPage" class="hidden">
+   <div class="panel">
+    <div class="profile-head">
+     <div class="avatar" id="channelAvatar">F</div>
+     <div><h2 id="channelName">Channel</h2><p class="muted" id="channelUsername"></p></div>
+    </div>
+    <div class="profile-stats">
+     <span><b id="channelFollowers">0</b> Followers</span>
+     <span><b id="channelFollowing">0</b> Following</span>
+     <span><b id="channelVideoCount">0</b> Videos</span>
+    </div>
+    <button class="primary" id="followChannelBtn">Follow</button>
+   </div>
+   <h2 class="page-heading">Channel videos</h2>
+   <div id="channelVideos" class="feed-grid"></div>
+  </section>
+
+  <section id="watchPage" class="hidden">
+   <div class="watch-layout">
+    <div class="watch-main">
+     <div class="watch-player-wrap"><video id="watchPlayer" controls playsinline preload="metadata"></video></div>
+     <h2 id="watchTitle" class="watch-title"></h2>
+     <div class="watch-creator-row">
+      <button class="avatar avatar-btn" id="watchAvatar">F</button>
+      <div class="watch-creator-copy"><strong id="watchCreatorName">Creator</strong><small id="watchCreatorHandle" class="muted"></small></div>
+      <button class="primary" id="watchFollowBtn">Follow</button>
+      <button class="action-btn" id="watchLikeBtn">♡ Like</button>
+      <button class="action-btn" id="copyVideoLink">Copy link</button>
      </div>
-     <div class="profile-stats">
-      <span><b id="myFollowerCount">0</b> Followers</span>
-      <span><b id="myFollowingCount">0</b> Following</span>
-     </div>
-     <div class="profile-actions">
-      <button class="primary" id="editProfileBtn">Edit profile</button>
+     <div class="watch-description" id="watchDescription"></div>
+     <div class="comments-area watch-comments">
+      <h3 id="watchCommentsTitle">Comments</h3>
+      <div id="watchCommentList" class="comment-list"></div>
+      <form id="watchCommentForm" class="comment-form">
+       <input id="watchCommentInput" maxlength="1000" placeholder="Write a comment..." required>
+       <button type="submit">Post</button>
+      </form>
      </div>
     </div>
+    <aside class="suggested-wrap"><h3>Suggested videos</h3><div id="suggestedVideos"></div></aside>
+   </div>
+  </section>
 
-    <div class="panel hidden" id="editProfilePanel">
-     <h2>Edit profile</h2>
-     <label class="muted" for="editUsername">Username</label>
-     <input class="field" id="editUsername" maxlength="30" placeholder="Username">
-     <label class="muted" for="editFullName">Name</label>
-     <input class="field" id="editFullName" maxlength="60" placeholder="Your name">
-     <label class="muted" for="avatarFile">Channel logo</label>
-     <input class="field" id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
-     <button class="primary" id="saveProfileBtn">Save changes</button>
-     <button class="ghost" id="cancelProfileBtn">Cancel</button>
-     <p class="muted">Logo image: JPG, PNG or WebP, maximum 3 MB.</p>
-    </div>
+  <!-- ABOUT US -->
+  <section id="aboutPage" class="hidden">
+   <article class="info-page">
+    <h1>About FAMEWEB</h1>
+    <p>Welcome to <strong>FAMEWEB</strong> — a video-sharing platform created to give people a place to share videos, discover creators and connect with a community.</p>
+    <p>Our goal is to make video sharing simple and accessible. Visitors can explore publicly available videos, while registered users can create an account, upload content and interact with the community.</p>
+    <h2>What We Offer</h2>
+    <ul>
+     <li><strong>Watch videos:</strong> Discover and watch public videos on FAMEWEB.</li>
+     <li><strong>Creator profiles:</strong> Visit creator channels and explore their public uploads.</li>
+     <li><strong>Upload videos:</strong> Registered users can share their own videos.</li>
+     <li><strong>Community features:</strong> Like videos, comment and follow creators.</li>
+     <li><strong>Profile customisation:</strong> Users can update their username, name and channel image.</li>
+    </ul>
+    <h2>Our Mission</h2>
+    <p>We aim to build a welcoming platform where creators and viewers can discover content and participate in a positive online community. We encourage users to upload content they own or have permission to share and to respect the rights of others.</p>
+    <h2>Contact Us</h2>
+    <p>For questions, feedback or support, contact us at <a href="mailto:shadowbyte41@gmail.com">shadowbyte41@gmail.com</a>.</p>
+   </article>
+  </section>
 
-    <h2 class="page-heading">Your videos</h2>
-    <div id="myVideos" class="feed-grid"></div>
-   </section>
+  <!-- PRIVACY POLICY -->
+  <section id="privacyPage" class="hidden">
+   <article class="info-page">
+    <h1>Privacy Policy</h1>
+    <p><strong>Last updated: December 10, 2026</strong></p>
+    <p>This Privacy Policy explains how FAMEWEB collects, uses and protects information when you visit or use our website. By using FAMEWEB, you acknowledge this policy.</p>
 
-   <section id="channelPage" class="hidden">
-    <div class="panel">
-     <div class="profile-head">
-      <div class="avatar" id="channelAvatar">F</div>
-      <div>
-       <h2 id="channelName">Channel</h2>
-       <p class="muted" id="channelUsername"></p>
-      </div>
-     </div>
-     <div class="profile-stats">
-      <span><b id="channelFollowers">0</b> Followers</span>
-      <span><b id="channelFollowing">0</b> Following</span>
-      <span><b id="channelVideoCount">0</b> Videos</span>
-     </div>
-     <button class="primary" id="followChannelBtn">Follow</button>
-    </div>
-    <h2 class="page-heading">Channel videos</h2>
-    <div id="channelVideos" class="feed-grid"></div>
-   </section>
+    <h2>1. Information We Collect</h2>
+    <p>When you create an account, we may collect information such as your email address, username, display name and profile image. When you use the platform, we may also process videos, video titles, descriptions, comments, likes, follows and other information you choose to submit.</p>
+    <p>Some technical information, such as browser type, device information, IP address and basic usage data, may be processed by our website hosting, security or service providers.</p>
 
-   <section id="watchPage" class="hidden">
-    <div class="watch-layout">
-     <div class="watch-main">
-      <div class="watch-player-wrap">
-       <video id="watchPlayer" controls playsinline preload="metadata"></video>
-      </div>
-      <h2 id="watchTitle" class="watch-title"></h2>
-      <div class="watch-creator-row">
-       <button class="avatar avatar-btn" id="watchAvatar" aria-label="Open creator channel">F</button>
-       <div class="watch-creator-copy">
-        <strong id="watchCreatorName">Creator</strong>
-        <small id="watchCreatorHandle" class="muted"></small>
-       </div>
-       <button class="primary" id="watchFollowBtn">Follow</button>
-       <button class="action-btn" id="watchLikeBtn">♡ Like</button>
-       <button class="action-btn" id="copyVideoLink">Copy link</button>
-      </div>
-      <div class="watch-description" id="watchDescription"></div>
-      <div class="comments-area watch-comments">
-       <h3 id="watchCommentsTitle">Comments</h3>
-       <div id="watchCommentList" class="comment-list"></div>
-       <form id="watchCommentForm" class="comment-form">
-        <input id="watchCommentInput" maxlength="1000" placeholder="Write a comment..." required>
-        <button type="submit">Post</button>
-       </form>
-      </div>
-     </div>
-     <aside class="suggested-wrap">
-      <h3>Suggested videos</h3>
-      <div id="suggestedVideos"></div>
-     </aside>
-    </div>
-   </section>
-  </main>
- </div>
+    <h2>2. How We Use Information</h2>
+    <ul>
+     <li>To create and manage user accounts.</li>
+     <li>To display profiles, videos and public interactions.</li>
+     <li>To operate uploads, likes, comments and channel-following features.</li>
+     <li>To maintain website security and prevent abuse.</li>
+     <li>To respond to support requests and improve the service.</li>
+    </ul>
 
- <nav class="mobile-nav">
-  <button data-page="home"><span>⌂</span><span>Home</span></button>
-  <button data-page="reels"><span>▶</span><span>Videos</span></button>
-  <button data-page="upload"><span>⊕</span><span>Create</span></button>
-  <button data-page="profile"><span>◉</span><span>You</span></button>
- </nav>
+    <h2>3. Public Content</h2>
+    <p>Videos marked public, usernames, profile information, comments and other public interactions may be visible to visitors, including people who do not have an account. Do not publish private or confidential information in public content.</p>
+
+    <h2>4. Cookies and Similar Technologies</h2>
+    <p>FAMEWEB or its service providers may use cookies or similar technologies for essential website functions, authentication, security, analytics and advertising. You can manage cookies through your browser settings. Disabling some cookies may affect website functionality.</p>
+
+    <h2>5. Google AdSense and Advertising</h2>
+    <p>FAMEWEB may display advertisements provided by Google AdSense or other advertising partners. These providers may use cookies or similar technologies to show, measure and personalise advertisements, subject to their own privacy policies and applicable settings.</p>
+    <p>For information about how Google uses data from sites that use its services, visit <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google's partner sites policy</a>. You can manage Google's ad personalisation settings through <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">Google My Ad Center</a>.</p>
+
+    <h2>6. Storage and Third-Party Services</h2>
+    <p>FAMEWEB uses Supabase services for account authentication, database operations and file storage. Information you submit may be processed and stored by Supabase to provide the platform's features. These services are subject to their own terms and privacy policies.</p>
+    <p>We may also rely on website hosting, security, analytics or advertising providers. We do not control the privacy practices of third-party websites and services.</p>
+
+    <h2>7. Data Security</h2>
+    <p>We take reasonable steps to protect information, but no website, internet transmission or storage system can be guaranteed to be completely secure. Keep your password confidential and contact us if you believe your account has been accessed without permission.</p>
+
+    <h2>8. Children's Privacy</h2>
+    <p>FAMEWEB is not intended to knowingly collect personal information from children in violation of applicable laws. If you believe a child has provided personal information improperly, contact us so that we can review the matter.</p>
+
+    <h2>9. Your Choices and Changes</h2>
+    <p>You can update certain profile details through your account settings. You may stop using the website at any time. We may update this Privacy Policy when our services or legal requirements change. Updates will be posted on this page with a revised date.</p>
+
+    <h2>10. Contact Us</h2>
+    <p>If you have questions about this Privacy Policy or your information, contact us at <a href="mailto:shadowbyte41@gmail.com">shadowbyte41@gmail.com</a>.</p>
+   </article>
+  </section>
+
+  <!-- CONTACT US -->
+  <section id="contactPage" class="hidden">
+   <article class="info-page">
+    <h1>Contact Us</h1>
+    <p>We're happy to hear from you. If you have a question, need help with your account, want to report an issue or have feedback about FAMEWEB, please contact us.</p>
+    <h2>Email Support</h2>
+    <p><strong>Email:</strong> <a href="mailto:shadowbyte41@gmail.com">shadowbyte41@gmail.com</a></p>
+    <p>When contacting us, please include a clear subject and a description of your issue. Do not send your password or other sensitive account credentials.</p>
+    <h2>What You Can Contact Us About</h2>
+    <ul>
+     <li>Account and login problems.</li>
+     <li>Profile and channel issues.</li>
+     <li>Video upload or playback problems.</li>
+     <li>Content reports and copyright concerns.</li>
+     <li>Privacy questions, suggestions and general feedback.</li>
+    </ul>
+    <p>We will review your message and respond when possible.</p>
+   </article>
+  </section>
+
+  <footer class="site-footer">
+   <button data-page="about">About Us</button>
+   <button data-page="privacy">Privacy Policy</button>
+   <button data-page="contact">Contact Us</button>
+   <span class="muted">© 2026 FAMEWEB</span>
+  </footer>
+ </main>
+</div>
+
+<nav class="mobile-nav">
+ <button data-page="home"><span>⌂</span><span>Home</span></button>
+ <button data-page="reels"><span>▶</span><span>Videos</span></button>
+ <button data-page="upload"><span>⊕</span><span>Create</span></button>
+ <button data-page="profile"><span>◉</span><span>You</span></button>
+</nav>
 </section>
 
 <div id="authModal" class="auth-modal hidden" role="dialog" aria-modal="true">
  <div class="auth-modal-card">
-  <button class="modal-close" id="closeAuthModal" aria-label="Close">×</button>
+  <button class="modal-close" id="closeAuthModal">×</button>
   <div class="brand">FAME<span>WEB</span></div>
   <h2 id="authModalTitle">Welcome to FAMEWEB! Start Your Journey 🚀</h2>
   <p class="muted">Please sign up/login and start your journey.</p>
@@ -287,12 +361,10 @@ textarea.field{min-height:110px;resize:vertical}
    <input class="field" id="modalUsername" placeholder="Username">
    <input class="field" id="modalFullname" placeholder="Full name (optional)">
   </div>
-  <input class="field" id="modalEmail" type="email" autocomplete="email" placeholder="Email address">
-  <input class="field" id="modalPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 6 characters)">
-  <div class="auth-switch">
-   <button class="primary" id="modalSignup">Create Account</button>
-   <button class="ghost" id="modalLogin">Login</button>
-  </div>
+  <input class="field" id="modalEmail" type="email" placeholder="Email address">
+  <input class="field" id="modalPassword" type="password" placeholder="Password (minimum 6 characters)">
+  <button class="primary" id="modalSignup">Create Account</button>
+  <button class="ghost" id="modalLogin">Login</button>
   <button class="maybe-later" id="modalLater">Maybe later</button>
   <p id="modalAuthMessage" class="status"></p>
  </div>
@@ -301,1171 +373,468 @@ textarea.field{min-height:110px;resize:vertical}
 <script>
 "use strict";
 
-/* SUPABASE SETTINGS — KEEP THESE VALUES */
-const SUPABASE_URL = "https://iucfbaedwkoafklwrdwt.supabase.co";
-const SUPABASE_KEY = "sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
+const SUPABASE_URL="https://iucfbaedwkoafklwrdwt.supabase.co";
+const SUPABASE_KEY="sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
 
-/* APP STATE */
-let db = null;
-let user = null;
-let currentPage = "home";
-let currentVideo = null;
-let currentChannelId = null;
-let allVideos = [];
-let currentLocalRoute = "/";
-
-const $ = id => document.getElementById(id);
+let db=null,user=null,currentPage="home",currentVideo=null;
+let currentChannelId=null,allVideos=[];
+const $=id=>document.getElementById(id);
 
 function safe(value){
- return String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
-function msg(text){
- $("message").textContent = text || "";
+function msg(t){$("message").textContent=t||""}
+function authMsg(t){$("modalAuthMessage").textContent=t||""}
+function setAvatar(el,url,fallback="F"){
+ if(!el)return;
+ el.innerHTML=url?`<img src="${safe(url)}" alt="Channel logo">`:safe((fallback||"F")[0].toUpperCase());
 }
 
-function authMsg(text){
- $("modalAuthMessage").textContent = text || "";
-}
-
-function setAvatar(element,url,fallback="F"){
- if(!element)return;
- element.innerHTML = url
-  ? `<img src="${safe(url)}" alt="Channel logo">`
-  : safe((fallback || "F").charAt(0).toUpperCase());
-}
-
-/* --------------------------------------------------
-   ROUTING FIX:
-   file:// uses #/videos, #/watch/ID etc.
-   Hosted websites use normal /videos and /watch/ID.
--------------------------------------------------- */
-
+/* ROUTING: file:// uses hash URLs; hosted site uses normal paths */
 function getRoutePath(){
- if(location.protocol === "file:"){
-  const hash = location.hash || "";
-  return hash.startsWith("#/") ? hash.slice(1) : "/";
+ if(location.protocol==="file:"){
+  return location.hash.startsWith("#/")?location.hash.slice(1):"/";
  }
- return decodeURI(location.pathname || "/");
+ return decodeURI(location.pathname||"/");
 }
-
 function go(path,replace=false){
- if(location.protocol === "file:"){
-  const newHash = "#" + path;
-
+ if(location.protocol==="file:"){
+  const hash="#"+path;
   if(replace){
-   history.replaceState(null,"",location.pathname + location.search + newHash);
-   currentLocalRoute = path;
+   history.replaceState(null,"",location.pathname+location.search+hash);
    renderRoute();
-  }else if(location.hash !== newHash){
-   location.hash = path;
-  }else{
-   currentLocalRoute = path;
-   renderRoute();
-  }
+  }else if(location.hash!==hash){
+   location.hash=path;
+  }else renderRoute();
   return;
  }
-
  try{
-  if(replace){
-   history.replaceState({}, "", path);
-  }else if(location.pathname !== path){
-   history.pushState({}, "", path);
-  }
- }catch(error){
-  console.error("Navigation error:",error);
- }
-
+  if(replace)history.replaceState(null,"",path);
+  else if(location.pathname!==path)history.pushState(null,"",path);
+ }catch(e){console.error("Route error:",e)}
  renderRoute();
 }
-
 function routeFromLocation(){
- const path = getRoutePath();
-
- if(path === "/videos" || path === "/reels")return {page:"reels"};
- if(path === "/upload" || path === "/create")return {page:"upload"};
- if(path === "/profile")return {page:"profile"};
- if(path.startsWith("/channel/"))return {page:"channel",id:path.split("/")[2]};
- if(path.startsWith("/watch/"))return {page:"watch",id:path.split("/")[2]};
-
+ const p=getRoutePath();
+ if(p==="/videos"||p==="/reels")return {page:"reels"};
+ if(p==="/upload"||p==="/create")return {page:"upload"};
+ if(p==="/profile")return {page:"profile"};
+ if(p==="/about")return {page:"about"};
+ if(p==="/privacy")return {page:"privacy"};
+ if(p==="/contact")return {page:"contact"};
+ if(p.startsWith("/channel/"))return {page:"channel",id:p.split("/")[2]};
+ if(p.startsWith("/watch/"))return {page:"watch",id:p.split("/")[2]};
  return {page:"home"};
 }
-
 function setPageVisibility(name){
- ["home","reels","upload","profile","channel","watch"].forEach(pageName=>{
-  $(pageName+"Page").classList.toggle("hidden",pageName !== name);
+ ["home","reels","upload","profile","channel","watch","about","privacy","contact"].forEach(n=>{
+  $(n+"Page").classList.toggle("hidden",n!==name);
  });
-
- document.querySelectorAll("[data-page]").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page === name);
- });
-
- currentPage = name;
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ currentPage=name;
 }
-
 function page(name){
- const paths = {
-  home:"/",
-  reels:"/videos",
-  upload:"/upload",
-  profile:"/profile"
- };
- go(paths[name] || "/");
+ const paths={home:"/",reels:"/videos",upload:"/upload",profile:"/profile",about:"/about",privacy:"/privacy",contact:"/contact"};
+ if((name==="upload"||name==="profile")&&!user){requireLogin();return}
+ go(paths[name]||"/");
 }
-
 async function renderRoute(){
- const route = routeFromLocation();
-
- setPageVisibility(route.page);
+ const r=routeFromLocation();
+ if((r.page==="upload"||r.page==="profile")&&!user){
+  requireLogin();go("/",true);return;
+ }
+ setPageVisibility(r.page);
  $("sidebar").classList.remove("mobile-open");
  msg("");
-
- if(route.page === "home"){
-  await loadVideos("homeFeed");
- }
-
- if(route.page === "reels"){
-  await loadVideos("reelsFeed");
- }
-
- if(route.page === "upload" && !user){
-  requireLogin();
-  go("/",true);
-  return;
- }
-
- if(route.page === "profile" && !user){
-  requireLogin();
-  go("/",true);
-  return;
- }
-
- if(route.page === "profile"){
-  await loadProfileAndVideos();
- }
-
- if(route.page === "channel"){
-  await openChannel(route.id,false);
- }
-
- if(route.page === "watch"){
-  await openWatch(route.id);
- }
+ if(r.page==="home")await loadVideos("homeFeed");
+ if(r.page==="reels")await loadVideos("reelsFeed");
+ if(r.page==="profile")await loadProfileAndVideos();
+ if(r.page==="channel")await openChannel(r.id,false);
+ if(r.page==="watch")await openWatch(r.id);
 }
-
-/* Browser Back / Forward and local hash navigation */
 window.addEventListener("popstate",renderRoute);
-window.addEventListener("hashchange",()=>{
- if(location.protocol === "file:"){
-  currentLocalRoute = getRoutePath();
-  renderRoute();
- }
-});
-
-/* Navigation buttons */
-document.querySelectorAll("[data-page]").forEach(button=>{
- button.addEventListener("click",()=>page(button.dataset.page));
-});
-
+window.addEventListener("hashchange",()=>{if(location.protocol==="file:")renderRoute()});
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
 $("topUpload").addEventListener("click",()=>page("upload"));
-$("menuToggle").addEventListener("click",()=>{
- $("sidebar").classList.toggle("mobile-open");
-});
+$("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("mobile-open"));
 
 /* AUTH MODAL */
 function showAuthModal(mode="signup"){
  $("authModal").classList.remove("hidden");
- setAuthMode(mode);
- authMsg("");
-}
-
-function hideAuthModal(){
- $("authModal").classList.add("hidden");
-}
-
-function setAuthMode(mode){
- const signup = mode !== "login";
+ const signup=mode!=="login";
  $("modalSignupFields").classList.toggle("hidden",!signup);
- $("authModalTitle").textContent = signup
-  ? "Welcome to FAMEWEB! Start Your Journey 🚀"
-  : "Welcome back to FAMEWEB";
+ $("authModalTitle").textContent=signup?"Welcome to FAMEWEB! Start Your Journey 🚀":"Welcome back to FAMEWEB";
  authMsg("");
 }
+function hideAuthModal(){$("authModal").classList.add("hidden")}
+function requireLogin(){showAuthModal("signup")}
+$("closeAuthModal").onclick=hideAuthModal;
+$("modalLater").onclick=hideAuthModal;
+$("authModal").addEventListener("click",e=>{if(e.target===$("authModal"))hideAuthModal()});
 
-function requireLogin(){
- showAuthModal("signup");
-}
-
-$("closeAuthModal").addEventListener("click",hideAuthModal);
-$("modalLater").addEventListener("click",hideAuthModal);
-
-$("authModal").addEventListener("click",event=>{
- if(event.target === $("authModal"))hideAuthModal();
-});
-
-/* SIGN UP */
-$("modalSignup").addEventListener("click",async()=>{
- if(!db){authMsg("Connection not ready. Please reload the page.");return;}
-
- const username = $("modalUsername").value.trim();
- const fullname = $("modalFullname").value.trim();
- const email = $("modalEmail").value.trim();
- const password = $("modalPassword").value;
-
- if(!username || !email || password.length < 6){
-  authMsg("Enter username, email and password of at least 6 characters.");
-  return;
- }
-
+$("modalSignup").onclick=async()=>{
+ if(!db){authMsg("Connection not ready. Reload the page.");return}
+ const username=$("modalUsername").value.trim();
+ const fullname=$("modalFullname").value.trim();
+ const email=$("modalEmail").value.trim();
+ const password=$("modalPassword").value;
+ if(!username||!email||password.length<6){authMsg("Enter username, email and password of at least 6 characters.");return}
  authMsg("Creating account...");
-
- const {data,error} = await db.auth.signUp({
-  email,
-  password,
-  options:{
-   data:{
-    username,
-    full_name:fullname
-   }
-  }
- });
-
- if(error){
-  authMsg(error.message);
-  return;
- }
-
- if(data.session){
-  user = data.user;
-  showApp();
- }else{
-  authMsg("Account created. Check your email to confirm, then login.");
- }
-});
-
-/* LOGIN */
-$("modalLogin").addEventListener("click",async()=>{
- if(!db){authMsg("Connection not ready. Please reload the page.");return;}
-
- const email = $("modalEmail").value.trim();
- const password = $("modalPassword").value;
-
- if(!email || !password){
-  authMsg("Enter email and password.");
-  return;
- }
-
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{username,full_name:fullname}}});
+ if(error){authMsg(error.message);return}
+ if(data.session){user=data.user;showApp()}
+ else authMsg("Account created. Check your email to confirm, then login.");
+};
+$("modalLogin").onclick=async()=>{
+ if(!db){authMsg("Connection not ready. Reload the page.");return}
+ const email=$("modalEmail").value.trim(),password=$("modalPassword").value;
+ if(!email||!password){authMsg("Enter email and password.");return}
  authMsg("Logging in...");
-
- const {data,error} = await db.auth.signInWithPassword({
-  email,
-  password
- });
-
- if(error){
-  authMsg(error.message);
-  return;
- }
-
- user = data.user;
- showApp();
-});
-
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){authMsg(error.message);return}
+ user=data.user;showApp();
+};
 function showApp(){
- $("app").classList.remove("hidden");
- hideAuthModal();
- $("logout").classList.remove("hidden");
- renderRoute();
+ hideAuthModal();$("logout").classList.toggle("hidden",!user);renderRoute();
 }
-
-/* LOGOUT */
-$("logout").addEventListener("click",async()=>{
+$("logout").onclick=async()=>{
  if(!db)return;
-
- const {error} = await db.auth.signOut();
-
- if(error){
-  msg(error.message);
-  return;
- }
-
- user = null;
- $("logout").classList.add("hidden");
- go("/",true);
+ const {error}=await db.auth.signOut();
+ if(error){msg(error.message);return}
+ user=null;$("logout").classList.add("hidden");go("/",true);
  msg("Logged out. You can still watch public videos as a guest.");
-});
-
-/* AUTH STATE */
-function setupAuthListener(){
- db.auth.onAuthStateChange((_event,session)=>{
-  user = session?.user || null;
-  $("logout").classList.toggle("hidden",!user);
- });
-}
+};
 
 /* PROFILE */
-async function getProfile(userId){
- const {data,error} = await db
-  .from("profiles")
-  .select("id,username,full_name,avatar_url")
-  .eq("id",userId)
-  .maybeSingle();
-
+async function getProfile(id){
+ const {data,error}=await db.from("profiles").select("id,username,full_name,avatar_url").eq("id",id).maybeSingle();
  if(error)throw error;
-
- return data || {
-  id:userId,
-  username:"FAMEWEB user",
-  full_name:"",
-  avatar_url:null
- };
+ return data||{id,username:"FAMEWEB user",full_name:"",avatar_url:null};
 }
-
-async function followStats(userId){
- const [followers,following] = await Promise.all([
-  db.from("channel_follows")
-   .select("follower_id",{count:"exact",head:true})
-   .eq("following_id",userId),
-
-  db.from("channel_follows")
-   .select("following_id",{count:"exact",head:true})
-   .eq("follower_id",userId)
+async function followStats(id){
+ const [a,b]=await Promise.all([
+  db.from("channel_follows").select("follower_id",{count:"exact",head:true}).eq("following_id",id),
+  db.from("channel_follows").select("following_id",{count:"exact",head:true}).eq("follower_id",id)
  ]);
-
- if(!user && (followers.error || following.error)){
-  return {followers:0,following:0};
- }
-
- if(followers.error)throw followers.error;
- if(following.error)throw following.error;
-
- return {
-  followers:followers.count || 0,
-  following:following.count || 0
- };
+ if(a.error)throw a.error;if(b.error)throw b.error;
+ return {followers:a.count||0,following:b.count||0};
 }
-
 async function loadProfile(){
  if(!user)return;
-
  try{
-  const profile = await getProfile(user.id);
-  const name = profile.username || profile.full_name || "FAMEWEB user";
-
-  $("profileUsername").textContent = "@" + name;
-  setAvatar($("profileAvatar"),profile.avatar_url,name);
-  $("profileEmail").textContent = profile.full_name || user.email || "";
-
-  $("editUsername").value = profile.username || "";
-  $("editFullName").value = profile.full_name || "";
-
-  const stats = await followStats(user.id);
-
-  $("myFollowerCount").textContent = stats.followers;
-  $("myFollowingCount").textContent = stats.following;
-
- }catch(error){
-  msg("Profile: " + error.message);
- }
+  const p=await getProfile(user.id),name=p.username||p.full_name||"FAMEWEB user";
+  $("profileUsername").textContent="@"+name;
+  setAvatar($("profileAvatar"),p.avatar_url,name);
+  $("profileEmail").textContent=p.full_name||user.email||"";
+  $("editUsername").value=p.username||"";
+  $("editFullName").value=p.full_name||"";
+  const s=await followStats(user.id);
+  $("myFollowerCount").textContent=s.followers;
+  $("myFollowingCount").textContent=s.following;
+ }catch(e){msg("Profile: "+e.message)}
 }
+async function loadProfileAndVideos(){await loadProfile();await loadMyVideos()}
+$("editProfileBtn").onclick=()=>$("editProfilePanel").classList.toggle("hidden");
+$("cancelProfileBtn").onclick=()=>$("editProfilePanel").classList.add("hidden");
 
-async function loadProfileAndVideos(){
- if(!user){
-  requireLogin();
-  return;
- }
-
- await loadProfile();
- await loadMyVideos();
-}
-
-$("editProfileBtn").addEventListener("click",()=>{
- $("editProfilePanel").classList.toggle("hidden");
-});
-
-$("cancelProfileBtn").addEventListener("click",()=>{
- $("editProfilePanel").classList.add("hidden");
-});
-
-/* SAVE PROFILE */
-$("saveProfileBtn").addEventListener("click",async()=>{
- if(!user){
-  requireLogin();
-  return;
- }
-
- const username = $("editUsername").value.trim().replace(/^@/,"");
- const full_name = $("editFullName").value.trim();
- const avatar = $("avatarFile").files[0];
-
- if(!username){
-  msg("Username cannot be empty.");
-  return;
- }
-
- if(!/^[a-zA-Z0-9._]{3,30}$/.test(username)){
-  msg("Username must be 3-30 characters: letters, numbers, dot or underscore.");
-  return;
- }
-
- if(avatar && (!/^image\/(png|jpeg|webp)$/.test(avatar.type) || avatar.size > 3*1024*1024)){
-  msg("Choose PNG, JPG or WebP under 3 MB.");
-  return;
- }
-
- const button = $("saveProfileBtn");
- button.disabled = true;
- msg("Saving profile...");
-
+$("saveProfileBtn").onclick=async()=>{
+ if(!user){requireLogin();return}
+ const username=$("editUsername").value.trim().replace(/^@/,"");
+ const full_name=$("editFullName").value.trim();
+ const avatar=$("avatarFile").files[0];
+ if(!/^[a-zA-Z0-9._]{3,30}$/.test(username)){msg("Username must be 3-30 characters: letters, numbers, dot or underscore.");return}
+ if(avatar&&(!/^image\/(png|jpeg|webp)$/.test(avatar.type)||avatar.size>3*1024*1024)){msg("Choose PNG, JPG or WebP under 3 MB.");return}
+ const btn=$("saveProfileBtn");btn.disabled=true;msg("Saving profile...");
  try{
   let avatar_url;
-
   if(avatar){
-   const path = user.id + "/" + Date.now() + "_" +
-    avatar.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-
-   const {error:uploadError} = await db.storage
-    .from("avatars")
-    .upload(path,avatar,{
-     upsert:true,
-     contentType:avatar.type
-    });
-
-   if(uploadError)throw uploadError;
-
-   avatar_url = db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+   const path=user.id+"/"+Date.now()+"_"+avatar.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const {error}=await db.storage.from("avatars").upload(path,avatar,{upsert:true,contentType:avatar.type});
+   if(error)throw error;
+   avatar_url=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
   }
-
-  const changes = {
-   id:user.id,
-   username,
-   full_name
-  };
-
-  if(avatar_url)changes.avatar_url = avatar_url;
-
-  const {error} = await db
-   .from("profiles")
-   .upsert(changes,{onConflict:"id"});
-
+  const changes={id:user.id,username,full_name};
+  if(avatar_url)changes.avatar_url=avatar_url;
+  const {error}=await db.from("profiles").upsert(changes,{onConflict:"id"});
   if(error)throw error;
+  $("avatarFile").value="";$("editProfilePanel").classList.add("hidden");
+  await loadProfile();msg("Profile updated successfully!");
+ }catch(e){msg("Profile update failed: "+e.message)}
+ finally{btn.disabled=false}
+};
 
-  $("avatarFile").value = "";
-  $("editProfilePanel").classList.add("hidden");
-
-  await loadProfile();
-  msg("Profile updated successfully!");
-
- }catch(error){
-  msg("Profile update failed: " + error.message);
- }finally{
-  button.disabled = false;
- }
-});
-
-/* VIDEO ENGAGEMENT */
-async function getEngagement(videoId){
- const tasks = [
-  db.from("likes")
-   .select("id",{count:"exact",head:true})
-   .eq("video_id",videoId),
-
-  db.from("comments")
-   .select("id,user_id,content,created_at")
-   .eq("video_id",videoId)
-   .order("created_at",{ascending:true})
+/* VIDEO HELPERS */
+function videoUrl(v){return db.storage.from("videos").getPublicUrl(v.storage_path).data.publicUrl}
+async function getEngagement(id){
+ const tasks=[
+  db.from("likes").select("id",{count:"exact",head:true}).eq("video_id",id),
+  db.from("comments").select("id,user_id,content,created_at").eq("video_id",id).order("created_at",{ascending:true})
  ];
-
- if(user){
-  tasks.push(
-   db.from("likes")
-    .select("id")
-    .eq("video_id",videoId)
-    .eq("user_id",user.id)
-    .maybeSingle()
-  );
- }
-
- const result = await Promise.all(tasks);
-
- return {
-  likeCount:result[0].count || 0,
-  comments:result[1].data || [],
-  liked:user ? !!result[2]?.data : false,
-  error:result[0].error || result[1].error || result[2]?.error || null
- };
-}
-
-function videoUrl(video){
- return db.storage.from("videos").getPublicUrl(video.storage_path).data.publicUrl;
+ if(user)tasks.push(db.from("likes").select("id").eq("video_id",id).eq("user_id",user.id).maybeSingle());
+ const r=await Promise.all(tasks);
+ return {likeCount:r[0].count||0,comments:r[1].data||[],liked:user?!!r[2]?.data:false,error:r[0].error||r[1].error||r[2]?.error||null};
 }
 
 /* VIDEO CARD */
 async function renderVideoCard(video,target){
- let profile;
-
- try{
-  profile = await getProfile(video.user_id);
- }catch(error){
-  profile = {username:"FAMEWEB user",avatar_url:null};
- }
-
- const engagement = await getEngagement(video.id);
- const card = document.createElement("article");
-
- card.className = "video-card";
-
- card.innerHTML = `
-  <div class="video-frame video-open" role="button" tabindex="0" aria-label="Watch ${safe(video.title)}">
+ let p;
+ try{p=await getProfile(video.user_id)}catch(e){p={username:"FAMEWEB user"}}
+ const engagement=await getEngagement(video.id);
+ const card=document.createElement("article");card.className="video-card";
+ card.innerHTML=`
+  <div class="video-frame video-open" role="button" tabindex="0">
    <video muted playsinline preload="metadata" src="${safe(videoUrl(video))}"></video>
   </div>
   <div class="video-info">
-   <button class="avatar avatar-btn" type="button" aria-label="Open channel"></button>
+   <button class="avatar avatar-btn" type="button">F</button>
    <div class="video-copy">
     <h3 class="video-title video-open" tabindex="0">${safe(video.title)}</h3>
-    <div class="video-meta">
-     <a href="#" class="channel-link">@${safe(profile.username || "FAMEWEB user")}</a>
-     · ${new Date(video.created_at).toLocaleDateString()}
-    </div>
-    <p class="video-meta">${safe(video.description || "")}</p>
+    <div class="video-meta"><a href="#" class="channel-link">@${safe(p.username||"FAMEWEB user")}</a> · ${new Date(video.created_at).toLocaleDateString()}</div>
+    <p class="video-meta">${safe(video.description||"")}</p>
    </div>
   </div>
   <div class="card-actions">
-   <button class="action-btn like-button ${engagement.liked ? "liked" : ""}" type="button">
-    ${engagement.liked ? "♥ Liked" : "♡ Like"} · ${engagement.likeCount}
-   </button>
+   <button class="action-btn like-button ${engagement.liked?"liked":""}">${engagement.liked?"♥ Liked":"♡ Like"} · ${engagement.likeCount}</button>
    <span class="video-meta">${engagement.comments.length} comments</span>
-  </div>
- `;
-
- setAvatar(
-  card.querySelector(".avatar-btn"),
-  profile.avatar_url,
-  profile.username
- );
-
- card.querySelector(".avatar-btn").addEventListener("click",()=>{
-  openChannel(video.user_id);
+  </div>`;
+ setAvatar(card.querySelector(".avatar-btn"),p.avatar_url,p.username);
+ card.querySelector(".avatar-btn").onclick=()=>openChannel(video.user_id);
+ card.querySelector(".channel-link").onclick=e=>{e.preventDefault();openChannel(video.user_id)};
+ const open=()=>go("/watch/"+encodeURIComponent(video.id));
+ card.querySelectorAll(".video-open").forEach(el=>{
+  el.onclick=open;
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
  });
-
- card.querySelector(".channel-link").addEventListener("click",event=>{
-  event.preventDefault();
-  openChannel(video.user_id);
- });
-
- const openVideo = ()=>go("/watch/" + encodeURIComponent(video.id));
-
- card.querySelectorAll(".video-open").forEach(element=>{
-  element.addEventListener("click",openVideo);
-
-  element.addEventListener("keydown",event=>{
-   if(event.key === "Enter" || event.key === " "){
-    event.preventDefault();
-    openVideo();
-   }
-  });
- });
-
- card.querySelector(".like-button").addEventListener("click",async()=>{
-  if(!user){
-   requireLogin();
-   return;
-  }
-
-  const button = card.querySelector(".like-button");
-  button.disabled = true;
-
-  const result = engagement.liked
-   ? await db.from("likes").delete().eq("video_id",video.id).eq("user_id",user.id)
-   : await db.from("likes").insert({video_id:video.id,user_id:user.id});
-
-  button.disabled = false;
-
-  if(result.error){
-   msg("Like error: " + result.error.message);
-   return;
-  }
-
-  engagement.liked = !engagement.liked;
-  engagement.likeCount = Math.max(0,engagement.likeCount + (engagement.liked ? 1 : -1));
-
-  button.classList.toggle("liked",engagement.liked);
-  button.textContent = (engagement.liked ? "♥ Liked" : "♡ Like") + " · " + engagement.likeCount;
- });
-
+ card.querySelector(".like-button").onclick=async()=>{
+  if(!user){requireLogin();return}
+  const b=card.querySelector(".like-button");b.disabled=true;
+  const r=engagement.liked
+   ?await db.from("likes").delete().eq("video_id",video.id).eq("user_id",user.id)
+   :await db.from("likes").insert({video_id:video.id,user_id:user.id});
+  b.disabled=false;
+  if(r.error){msg("Like error: "+r.error.message);return}
+  engagement.liked=!engagement.liked;
+  engagement.likeCount=Math.max(0,engagement.likeCount+(engagement.liked?1:-1));
+  b.classList.toggle("liked",engagement.liked);
+  b.textContent=(engagement.liked?"♥ Liked":"♡ Like")+" · "+engagement.likeCount;
+ };
  target.appendChild(card);
 }
-
-/* LOAD PUBLIC VIDEOS */
 async function loadVideos(target){
- const box = $(target);
-
- box.innerHTML = '<div class="empty">Loading videos...</div>';
-
- const {data,error} = await db
-  .from("videos")
-  .select("*")
-  .eq("is_public",true)
-  .order("created_at",{ascending:false});
-
- if(error){
-  box.innerHTML = `<div class="empty">${safe(error.message)}</div>`;
-  return;
- }
-
- allVideos = data || [];
-
- const term = $("searchInput").value.trim().toLowerCase();
-
- const filtered = allVideos.filter(video=>
-  !term || (video.title + " " + (video.description || "")).toLowerCase().includes(term)
- );
-
- if(!filtered.length){
-  box.innerHTML = '<div class="empty">No public videos found yet.</div>';
-  return;
- }
-
- box.innerHTML = "";
-
- for(const video of filtered){
-  await renderVideoCard(video,box);
- }
+ const box=$(target);box.innerHTML='<div class="empty">Loading videos...</div>';
+ const {data,error}=await db.from("videos").select("*").eq("is_public",true).order("created_at",{ascending:false});
+ if(error){box.innerHTML=`<div class="empty">${safe(error.message)}</div>`;return}
+ allVideos=data||[];
+ const term=$("searchInput").value.trim().toLowerCase();
+ const filtered=allVideos.filter(v=>!term||(v.title+" "+(v.description||"")).toLowerCase().includes(term));
+ if(!filtered.length){box.innerHTML='<div class="empty">No public videos found yet.</div>';return}
+ box.innerHTML="";
+ for(const v of filtered)await renderVideoCard(v,box);
 }
-
-/* LOAD MY VIDEOS */
 async function loadMyVideos(){
- if(!user)return;
-
- const box = $("myVideos");
- box.innerHTML = '<div class="empty">Loading your videos...</div>';
-
- const {data,error} = await db
-  .from("videos")
-  .select("*")
-  .eq("user_id",user.id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  box.innerHTML = `<div class="empty">${safe(error.message)}</div>`;
-  return;
- }
-
- if(!data?.length){
-  box.innerHTML = '<div class="empty">You have not uploaded any videos yet.</div>';
-  return;
- }
-
- box.innerHTML = "";
-
- for(const video of data){
-  await renderVideoCard(video,box);
- }
+ const box=$("myVideos");box.innerHTML='<div class="empty">Loading your videos...</div>';
+ const {data,error}=await db.from("videos").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){box.innerHTML=`<div class="empty">${safe(error.message)}</div>`;return}
+ if(!data?.length){box.innerHTML='<div class="empty">You have not uploaded any videos yet.</div>';return}
+ box.innerHTML="";for(const v of data)await renderVideoCard(v,box);
 }
 
-/* CHANNEL PAGE */
-async function openChannel(userId,navigate=true){
- if(!userId)return;
-
- if(navigate){
-  go("/channel/" + encodeURIComponent(userId));
-  return;
- }
-
- currentChannelId = userId;
- setPageVisibility("channel");
- $("channelVideos").innerHTML = '<div class="empty">Loading channel...</div>';
-
+/* CHANNEL */
+async function openChannel(id,navigate=true){
+ if(!id)return;
+ if(navigate){go("/channel/"+encodeURIComponent(id));return}
+ currentChannelId=id;setPageVisibility("channel");
+ $("channelVideos").innerHTML='<div class="empty">Loading channel...</div>';
  try{
-  const [profile,stats,videos] = await Promise.all([
-   getProfile(userId),
-   followStats(userId),
-   db.from("videos")
-    .select("*")
-    .eq("user_id",userId)
-    .eq("is_public",true)
-    .order("created_at",{ascending:false})
+  const [p,s,v]=await Promise.all([
+   getProfile(id),followStats(id),
+   db.from("videos").select("*").eq("user_id",id).eq("is_public",true).order("created_at",{ascending:false})
   ]);
-
-  if(videos.error)throw videos.error;
-
-  $("channelName").textContent = profile.full_name || profile.username || "FAMEWEB user";
-  $("channelUsername").textContent = "@" + (profile.username || "FAMEWEB user");
-
-  setAvatar($("channelAvatar"),profile.avatar_url,profile.username);
-
-  $("channelFollowers").textContent = stats.followers;
-  $("channelFollowing").textContent = stats.following;
-  $("channelVideoCount").textContent = (videos.data || []).length;
-
-  const button = $("followChannelBtn");
-  button.classList.toggle("hidden",!!user && user.id === userId);
-
-  let followed = false;
-
+  if(v.error)throw v.error;
+  $("channelName").textContent=p.full_name||p.username||"FAMEWEB user";
+  $("channelUsername").textContent="@"+(p.username||"FAMEWEB user");
+  setAvatar($("channelAvatar"),p.avatar_url,p.username);
+  $("channelFollowers").textContent=s.followers;
+  $("channelFollowing").textContent=s.following;
+  $("channelVideoCount").textContent=(v.data||[]).length;
+  const btn=$("followChannelBtn");
+  btn.classList.toggle("hidden",!!user&&user.id===id);
+  let followed=false;
   if(user){
-   const result = await db.from("channel_follows")
-    .select("follower_id")
-    .eq("follower_id",user.id)
-    .eq("following_id",userId)
-    .maybeSingle();
-
-   if(result.error)throw result.error;
-   followed = !!result.data;
+   const r=await db.from("channel_follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle();
+   if(r.error)throw r.error;followed=!!r.data;
   }
-
-  button.textContent = followed ? "Following" : "Follow";
-
-  button.onclick = async()=>{
-   if(!user){
-    requireLogin();
-    return;
-   }
-
-   button.disabled = true;
-
-   const result = followed
-    ? await db.from("channel_follows").delete().eq("follower_id",user.id).eq("following_id",userId)
-    : await db.from("channel_follows").insert({follower_id:user.id,following_id:userId});
-
-   button.disabled = false;
-
-   if(result.error){
-    msg("Follow error: " + result.error.message);
-    return;
-   }
-
-   followed = !followed;
-   button.textContent = followed ? "Following" : "Follow";
-
-   const newStats = await followStats(userId);
-   $("channelFollowers").textContent = newStats.followers;
+  btn.textContent=followed?"Following":"Follow";
+  btn.onclick=async()=>{
+   if(!user){requireLogin();return}
+   btn.disabled=true;
+   const r=followed
+    ?await db.from("channel_follows").delete().eq("follower_id",user.id).eq("following_id",id)
+    :await db.from("channel_follows").insert({follower_id:user.id,following_id:id});
+   btn.disabled=false;
+   if(r.error){msg("Follow error: "+r.error.message);return}
+   followed=!followed;btn.textContent=followed?"Following":"Follow";
+   const ns=await followStats(id);$("channelFollowers").textContent=ns.followers;
   };
-
-  const box = $("channelVideos");
-  box.innerHTML = "";
-
-  if(!videos.data?.length){
-   box.innerHTML = '<div class="empty">This channel has no public videos yet.</div>';
-   return;
-  }
-
-  for(const video of videos.data){
-   await renderVideoCard(video,box);
-  }
-
- }catch(error){
-  $("channelVideos").innerHTML = `<div class="empty">${safe(error.message)}</div>`;
- }
+  const box=$("channelVideos");box.innerHTML="";
+  if(!v.data?.length){box.innerHTML='<div class="empty">This channel has no public videos yet.</div>';return}
+  for(const item of v.data)await renderVideoCard(item,box);
+ }catch(e){$("channelVideos").innerHTML=`<div class="empty">${safe(e.message)}</div>`}
 }
 
 /* WATCH PAGE */
-async function openWatch(videoId){
- setPageVisibility("watch");
+async function openWatch(id){
+ setPageVisibility("watch");$("watchTitle").textContent="Loading video...";
+ $("suggestedVideos").innerHTML="";$("watchCommentList").innerHTML="";
+ const {data:v,error}=await db.from("videos").select("*").eq("id",id).eq("is_public",true).maybeSingle();
+ if(error||!v){$("watchTitle").textContent=error?.message||"Video not found or not public.";return}
+ currentVideo=v;$("watchPlayer").src=videoUrl(v);$("watchPlayer").load();
+ $("watchTitle").textContent=v.title;$("watchDescription").textContent=v.description||"No description.";
+ let p;try{p=await getProfile(v.user_id)}catch(e){p={username:"FAMEWEB user"}}
+ $("watchCreatorName").textContent=p.full_name||p.username||"FAMEWEB user";
+ $("watchCreatorHandle").textContent="@"+(p.username||"FAMEWEB user");
+ setAvatar($("watchAvatar"),p.avatar_url,p.username);
+ $("watchAvatar").onclick=()=>openChannel(v.user_id);
+ $("watchCreatorName").onclick=()=>openChannel(v.user_id);
 
- $("watchTitle").textContent = "Loading video...";
- $("suggestedVideos").innerHTML = "";
- $("watchCommentList").innerHTML = "";
-
- const {data:video,error} = await db
-  .from("videos")
-  .select("*")
-  .eq("id",videoId)
-  .eq("is_public",true)
-  .maybeSingle();
-
- if(error || !video){
-  $("watchTitle").textContent = error?.message || "Video not found or not public.";
-  $("watchPlayer").removeAttribute("src");
-  return;
- }
-
- currentVideo = video;
-
- $("watchPlayer").src = videoUrl(video);
- $("watchPlayer").load();
-
- $("watchTitle").textContent = video.title;
- $("watchDescription").textContent = video.description || "No description.";
-
- let profile;
-
- try{
-  profile = await getProfile(video.user_id);
- }catch(error){
-  profile = {username:"FAMEWEB user",avatar_url:null};
- }
-
- $("watchCreatorName").textContent = profile.full_name || profile.username || "FAMEWEB user";
- $("watchCreatorHandle").textContent = "@" + (profile.username || "FAMEWEB user");
-
- setAvatar($("watchAvatar"),profile.avatar_url,profile.username);
-
- $("watchAvatar").onclick = ()=>openChannel(video.user_id);
- $("watchCreatorName").onclick = ()=>openChannel(video.user_id);
-
- let followed = false;
-
- const followButton = $("watchFollowBtn");
- followButton.classList.toggle("hidden",!!user && user.id === video.user_id);
-
+ const follow=$("watchFollowBtn");follow.classList.toggle("hidden",!!user&&user.id===v.user_id);
+ let followed=false;
  if(user){
-  const result = await db.from("channel_follows")
-   .select("follower_id")
-   .eq("follower_id",user.id)
-   .eq("following_id",video.user_id)
-   .maybeSingle();
-
-  followed = !!result.data;
+  const r=await db.from("channel_follows").select("follower_id").eq("follower_id",user.id).eq("following_id",v.user_id).maybeSingle();
+  followed=!!r.data;
  }
-
- followButton.textContent = followed ? "Following" : "Follow";
-
- followButton.onclick = async()=>{
-  if(!user){
-   requireLogin();
-   return;
-  }
-
-  const result = followed
-   ? await db.from("channel_follows").delete().eq("follower_id",user.id).eq("following_id",video.user_id)
-   : await db.from("channel_follows").insert({follower_id:user.id,following_id:video.user_id});
-
-  if(result.error){
-   msg(result.error.message);
-   return;
-  }
-
-  followed = !followed;
-  followButton.textContent = followed ? "Following" : "Follow";
+ follow.textContent=followed?"Following":"Follow";
+ follow.onclick=async()=>{
+  if(!user){requireLogin();return}
+  const r=followed
+   ?await db.from("channel_follows").delete().eq("follower_id",user.id).eq("following_id",v.user_id)
+   :await db.from("channel_follows").insert({follower_id:user.id,following_id:v.user_id});
+  if(r.error){msg(r.error.message);return}
+  followed=!followed;follow.textContent=followed?"Following":"Follow";
  };
 
- /* LIKE */
- const engagement = await getEngagement(video.id);
- const likeButton = $("watchLikeBtn");
-
- likeButton.textContent = (engagement.liked ? "♥ Liked" : "♡ Like") + " · " + engagement.likeCount;
-
- likeButton.onclick = async()=>{
-  if(!user){
-   requireLogin();
-   return;
-  }
-
-  const result = engagement.liked
-   ? await db.from("likes").delete().eq("video_id",video.id).eq("user_id",user.id)
-   : await db.from("likes").insert({video_id:video.id,user_id:user.id});
-
-  if(result.error){
-   msg(result.error.message);
-   return;
-  }
-
-  engagement.liked = !engagement.liked;
-  engagement.likeCount += engagement.liked ? 1 : -1;
-
-  likeButton.textContent = (engagement.liked ? "♥ Liked" : "♡ Like") + " · " + engagement.likeCount;
+ const eng=await getEngagement(v.id),like=$("watchLikeBtn");
+ like.textContent=(eng.liked?"♥ Liked":"♡ Like")+" · "+eng.likeCount;
+ like.onclick=async()=>{
+  if(!user){requireLogin();return}
+  const r=eng.liked
+   ?await db.from("likes").delete().eq("video_id",v.id).eq("user_id",user.id)
+   :await db.from("likes").insert({video_id:v.id,user_id:user.id});
+  if(r.error){msg(r.error.message);return}
+  eng.liked=!eng.liked;eng.likeCount=Math.max(0,eng.likeCount+(eng.liked?1:-1));
+  like.textContent=(eng.liked?"♥ Liked":"♡ Like")+" · "+eng.likeCount;
  };
 
- /* COPY LINK */
- $("copyVideoLink").onclick = async()=>{
-  const url = location.protocol === "file:"
-   ? location.href
-   : location.origin + "/watch/" + video.id;
-
-  try{
-   await navigator.clipboard.writeText(url);
-   $("copyVideoLink").textContent = "Copied!";
-   setTimeout(()=>$("copyVideoLink").textContent = "Copy link",1400);
-  }catch(error){
-   msg("Copy is not available in this browser.");
-  }
+ $("copyVideoLink").onclick=async()=>{
+  const url=location.protocol==="file:"?location.href:location.origin+"/watch/"+v.id;
+  try{await navigator.clipboard.writeText(url);$("copyVideoLink").textContent="Copied!"}
+  catch(e){msg("Copy is not available in this browser.")}
  };
 
- /* COMMENTS */
- const list = $("watchCommentList");
- list.innerHTML = "";
-
- $("watchCommentsTitle").textContent = `Comments (${engagement.comments.length})`;
-
- for(const comment of engagement.comments){
-  let commentProfile;
-
-  try{
-   commentProfile = await getProfile(comment.user_id);
-  }catch(error){
-   commentProfile = {username:"FAMEWEB user"};
-  }
-
-  const item = document.createElement("div");
-  item.className = "comment";
-
-  item.innerHTML = `
-   <strong>${safe(commentProfile.username || "FAMEWEB user")}</strong>
-   <p>${safe(comment.content)}</p>
-   <small>${new Date(comment.created_at).toLocaleString()}</small>
-  `;
-
-  if(user && comment.user_id === user.id){
-   const deleteButton = document.createElement("button");
-   deleteButton.className = "action-btn";
-   deleteButton.textContent = "Delete";
-
-   deleteButton.onclick = async()=>{
-    const result = await db.from("comments")
-     .delete()
-     .eq("id",comment.id)
-     .eq("user_id",user.id);
-
-    if(result.error){
-     msg(result.error.message);
-     return;
-    }
-
-    item.remove();
-    $("watchCommentsTitle").textContent = `Comments (${list.children.length})`;
+ const list=$("watchCommentList");list.innerHTML="";
+ $("watchCommentsTitle").textContent=`Comments (${eng.comments.length})`;
+ for(const c of eng.comments){
+  let cp;try{cp=await getProfile(c.user_id)}catch(e){cp={username:"FAMEWEB user"}}
+  const item=document.createElement("div");item.className="comment";
+  item.innerHTML=`<strong>${safe(cp.username||"FAMEWEB user")}</strong><p>${safe(c.content)}</p><small>${new Date(c.created_at).toLocaleString()}</small>`;
+  if(user&&c.user_id===user.id){
+   const del=document.createElement("button");del.className="action-btn";del.textContent="Delete";
+   del.onclick=async()=>{
+    const r=await db.from("comments").delete().eq("id",c.id).eq("user_id",user.id);
+    if(r.error){msg(r.error.message);return}
+    item.remove();$("watchCommentsTitle").textContent=`Comments (${list.children.length})`;
    };
-
-   item.appendChild(deleteButton);
+   item.appendChild(del);
   }
-
   list.appendChild(item);
  }
-
- $("watchCommentForm").onsubmit = async event=>{
-  event.preventDefault();
-
-  if(!user){
-   requireLogin();
-   return;
-  }
-
-  const input = $("watchCommentInput");
-  const content = input.value.trim();
-
-  if(!content)return;
-
-  const {data,error} = await db.from("comments")
-   .insert({
-    video_id:video.id,
-    user_id:user.id,
-    content
-   })
-   .select("id,user_id,content,created_at")
-   .single();
-
-  if(error){
-   msg("Comment error: " + error.message);
-   return;
-  }
-
-  input.value = "";
-
-  const item = document.createElement("div");
-  item.className = "comment";
-  item.innerHTML = `
-   <strong>You</strong>
-   <p>${safe(data.content)}</p>
-   <small>${new Date(data.created_at).toLocaleString()}</small>
-  `;
-
-  list.appendChild(item);
-  $("watchCommentsTitle").textContent = `Comments (${list.children.length})`;
+ $("watchCommentForm").onsubmit=async e=>{
+  e.preventDefault();if(!user){requireLogin();return}
+  const input=$("watchCommentInput"),content=input.value.trim();if(!content)return;
+  const {data,error}=await db.from("comments").insert({video_id:v.id,user_id:user.id,content}).select("id,user_id,content,created_at").single();
+  if(error){msg("Comment error: "+error.message);return}
+  input.value="";
+  const item=document.createElement("div");item.className="comment";
+  item.innerHTML=`<strong>You</strong><p>${safe(data.content)}</p><small>${new Date(data.created_at).toLocaleString()}</small>`;
+  list.appendChild(item);$("watchCommentsTitle").textContent=`Comments (${list.children.length})`;
  };
 
- /* SUGGESTED VIDEOS */
- const {data:suggested,error:suggestedError} = await db
-  .from("videos")
-  .select("*")
-  .eq("is_public",true)
-  .neq("id",video.id)
-  .order("created_at",{ascending:false})
-  .limit(12);
-
- const suggestedBox = $("suggestedVideos");
-
- if(suggestedError || !suggested?.length){
-  suggestedBox.innerHTML = '<p class="muted">No suggested videos yet.</p>';
-  return;
- }
-
- for(const suggestedVideo of suggested){
-  let suggestedProfile;
-
-  try{
-   suggestedProfile = await getProfile(suggestedVideo.user_id);
-  }catch(error){
-   suggestedProfile = {username:"FAMEWEB user"};
-  }
-
-  const row = document.createElement("div");
-  row.className = "suggested-card";
-
-  row.innerHTML = `
-   <div class="suggested-thumb">
-    <video muted preload="metadata" src="${safe(videoUrl(suggestedVideo))}"></video>
-   </div>
-   <div class="suggested-copy">
-    <strong>${safe(suggestedVideo.title)}</strong>
-    <small>${safe(suggestedProfile.username || "FAMEWEB user")}</small>
-    <small>${new Date(suggestedVideo.created_at).toLocaleDateString()}</small>
-   </div>
-  `;
-
-  row.onclick = ()=>go("/watch/" + encodeURIComponent(suggestedVideo.id));
-
-  suggestedBox.appendChild(row);
+ const {data:suggested,error:sErr}=await db.from("videos").select("*").eq("is_public",true).neq("id",v.id).order("created_at",{ascending:false}).limit(12);
+ const sb=$("suggestedVideos");
+ if(sErr||!suggested?.length){sb.innerHTML='<p class="muted">No suggested videos yet.</p>';return}
+ for(const sv of suggested){
+  let sp;try{sp=await getProfile(sv.user_id)}catch(e){sp={username:"FAMEWEB user"}}
+  const row=document.createElement("div");row.className="suggested-card";
+  row.innerHTML=`<div class="suggested-thumb"><video muted preload="metadata" src="${safe(videoUrl(sv))}"></video></div><div class="suggested-copy"><strong>${safe(sv.title)}</strong><small>${safe(sp.username||"FAMEWEB user")}</small><small>${new Date(sv.created_at).toLocaleDateString()}</small></div>`;
+  row.onclick=()=>go("/watch/"+encodeURIComponent(sv.id));sb.appendChild(row);
  }
 }
 
-/* UPLOAD VIDEO */
-$("upload").addEventListener("click",async()=>{
- if(!user){
-  requireLogin();
-  return;
- }
-
- const title = $("title").value.trim();
- const description = $("description").value.trim();
- const file = $("videoFile").files[0];
-
- if(!title || !file){
-  msg("Enter a title and select a video.");
-  return;
- }
-
- if(file.type !== "video/mp4"){
-  msg("Only MP4 videos are allowed.");
-  return;
- }
-
- if(file.size > 50*1024*1024){
-  msg("Video must be below 50 MB.");
-  return;
- }
-
- const button = $("upload");
- button.disabled = true;
-
- msg("Uploading video... Please wait.");
-
+/* UPLOAD */
+$("upload").onclick=async()=>{
+ if(!user){requireLogin();return}
+ const title=$("title").value.trim(),description=$("description").value.trim(),file=$("videoFile").files[0];
+ if(!title||!file){msg("Enter a title and select a video.");return}
+ if(file.type!=="video/mp4"){msg("Only MP4 videos are allowed.");return}
+ if(file.size>50*1024*1024){msg("Video must be below 50 MB.");return}
+ const btn=$("upload");btn.disabled=true;msg("Uploading video... Please wait.");
  try{
-  const path = user.id + "/" + Date.now() + "_" +
-   file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-
-  const {error:uploadError} = await db.storage
-   .from("videos")
-   .upload(path,file,{contentType:"video/mp4"});
-
-  if(uploadError)throw uploadError;
-
-  const {error} = await db.from("videos").insert({
-   user_id:user.id,
-   title,
-   description,
-   storage_path:path,
-   is_public:true
-  });
-
-  if(error){
-   msg("File uploaded but video record could not be saved: " + error.message + ". File remains in Storage.");
-   return;
-  }
-
-  $("title").value = "";
-  $("description").value = "";
-  $("videoFile").value = "";
-
-  msg("Video uploaded successfully!");
-  page("home");
-
- }catch(error){
-  msg("Upload error: " + error.message);
- }finally{
-  button.disabled = false;
- }
-});
+  const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error:upErr}=await db.storage.from("videos").upload(path,file,{contentType:"video/mp4"});
+  if(upErr)throw upErr;
+  const {error}=await db.from("videos").insert({user_id:user.id,title,description,storage_path:path,is_public:true});
+  if(error)throw error;
+  $("title").value="";$("description").value="";$("videoFile").value="";
+  msg("Video uploaded successfully!");page("home");
+ }catch(e){msg("Upload error: "+e.message)}
+ finally{btn.disabled=false}
+};
 
 /* SEARCH */
 function runSearch(){
- if(currentPage !== "home" && currentPage !== "reels"){
-  page("home");
- }else{
-  loadVideos(currentPage === "home" ? "homeFeed" : "reelsFeed");
- }
+ if(currentPage!=="home"&&currentPage!=="reels")page("home");
+ else loadVideos(currentPage==="home"?"homeFeed":"reelsFeed");
 }
+$("searchBtn").onclick=runSearch;
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")runSearch()});
 
-$("searchBtn").addEventListener("click",runSearch);
-
-$("searchInput").addEventListener("keydown",event=>{
- if(event.key === "Enter")runSearch();
-});
-
-/* FULLSCREEN SHORTCUT: F OR I */
-document.addEventListener("keydown",async event=>{
- if(
-  (event.key.toLowerCase() === "f" || event.key.toLowerCase() === "i") &&
-  currentPage === "watch" &&
-  !event.ctrlKey &&
-  !event.altKey &&
-  !event.metaKey
- ){
-  const tag = document.activeElement?.tagName;
-
-  if(["INPUT","TEXTAREA"].includes(tag))return;
-
-  event.preventDefault();
-
-  const player = $("watchPlayer");
-
+/* FULLSCREEN: F or I key */
+document.addEventListener("keydown",async e=>{
+ if(["f","i"].includes(e.key.toLowerCase())&&currentPage==="watch"&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;
+  e.preventDefault();const player=$("watchPlayer");
   try{
    if(!document.fullscreenElement){
-    if(player.requestFullscreen){
-     await player.requestFullscreen();
-    }else if(player.webkitEnterFullscreen){
-     player.webkitEnterFullscreen();
-    }
-   }else{
-    await document.exitFullscreen();
-   }
-  }catch(error){
-   console.warn("Fullscreen unavailable",error);
-  }
+    if(player.requestFullscreen)await player.requestFullscreen();
+    else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();
+   }else await document.exitFullscreen();
+  }catch(err){console.warn("Fullscreen unavailable",err)}
  }
 });
 
-/* INITIALIZE APP */
+/* INITIALISE */
 async function start(){
  try{
-  if(!window.supabase || !window.supabase.createClient){
-   throw new Error("Supabase library did not load. Check your internet connection and reload.");
-  }
-
-  db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-  const {data,error} = await db.auth.getSession();
-
+  if(!window.supabase||!window.supabase.createClient)throw new Error("Supabase library did not load. Check your internet connection and reload.");
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await db.auth.getSession();
   if(error)throw error;
-
-  user = data?.session?.user || null;
-
+  user=data?.session?.user||null;
   $("app").classList.remove("hidden");
   $("logout").classList.toggle("hidden",!user);
-
-  setupAuthListener();
-
+  db.auth.onAuthStateChange((_event,session)=>{
+   user=session?.user||null;
+   $("logout").classList.toggle("hidden",!user);
+  });
   await renderRoute();
-
- }catch(error){
-  console.error("FAMEWEB initialization error:",error);
-  msg("FAMEWEB connection error: " + error.message);
+ }catch(e){
+  console.error("FAMEWEB initialization error:",e);
+  msg("FAMEWEB connection error: "+e.message);
  }
 }
-
 start();
-
 </script>
 </body>
 </html>
