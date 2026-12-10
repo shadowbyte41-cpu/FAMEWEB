@@ -1,151 +1,324 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f0f0f">
-<title>FAMEWEB - Share Your Videos</title>
-
+<title>FAMEWEB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
-  --bg:#0f0f0f;
-  --panel:#181818;
-  --panel2:#242424;
-  --border:#303030;
-  --text:#fff;
-  --muted:#aaa;
-  --accent:#9147ff;
-}
+:root{--bg:#0f0f0f;--panel:#181818;--panel2:#222;--text:#f5f5f5;--muted:#aaa;--line:#303030;--accent:#a78bfa;--accent2:#7c3aed}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
 button,input,textarea{font:inherit}
-button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.topbar{
-  height:65px;display:flex;align-items:center;
-  justify-content:space-between;gap:15px;
-  padding:0 22px;background:#111;
-  border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:20;
-}
-.logo{font-size:25px;font-weight:900;letter-spacing:-1px;cursor:pointer;white-space:nowrap}
-.logo span{color:var(--accent)}
-.search{display:flex;width:min(440px,45vw)}
-.search input{
-  flex:1;min-width:0;padding:11px 15px;
-  background:#222;color:white;border:1px solid #393939;
-  border-radius:25px 0 0 25px;outline:none;
-}
-.search button{
-  padding:0 18px;color:white;background:#303030;
-  border:0;border-radius:0 25px 25px 0;
-}
-.top-actions{display:flex;align-items:center;gap:9px}
-.btn{
-  border:0;border-radius:22px;padding:10px 17px;
-  color:white;background:var(--accent);font-weight:bold;
-}
-.btn.secondary{background:#303030}
-.btn:hover{filter:brightness(1.13)}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-.sidebar{
-  width:215px;flex-shrink:0;padding:20px 12px;
-  background:#111;border-right:1px solid var(--border);
-}
-.nav{
-  display:flex;align-items:center;gap:13px;
-  padding:14px;margin-bottom:5px;border-radius:10px;
-  color:#ddd;cursor:pointer;
-}
-.nav:hover,.nav.active{background:#292929;color:white}
-.nav span{font-size:21px;width:25px}
-.main{
-  flex:1;min-width:0;width:100%;max-width:1500px;
-  margin:auto;padding:25px;
-}
-.heading{font-size:24px;margin:0 0 22px}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
 .muted{color:var(--muted)}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
-  gap:25px 17px;
+.topbar{height:64px;position:sticky;top:0;z-index:20;background:#111;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:22px;padding:0 24px}
+.brand{font-size:24px;font-weight:900;letter-spacing:-1px;color:white;white-space:nowrap}
+.brand span{color:var(--accent)}
+.menu-toggle{display:none;background:transparent;color:white;font-size:24px}
+.search-wrap{display:flex;max-width:620px;width:100%;margin:auto}
+.search-wrap input{width:100%;background:#121212;border:1px solid #444;border-radius:24px 0 0 24px;padding:12px 18px;color:white;outline:none}
+.search-wrap button{background:#292929;color:white;border:1px solid #444;border-left:0;border-radius:0 24px 24px 0;padding:0 22px}
+.top-actions{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.primary{background:var(--accent2);color:white;padding:11px 16px;border-radius:22px;font-weight:700}
+.ghost{background:#292929;color:white;padding:10px 14px;border-radius:20px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.sidebar{position:sticky;top:64px;height:calc(100vh - 64px);padding:18px 12px;border-right:1px solid var(--line);overflow:auto}
+.nav-btn{width:100%;display:flex;align-items:center;gap:18px;text-align:left;padding:13px 16px;margin-bottom:5px;border-radius:10px;background:transparent;color:#eee;font-size:15px}
+.nav-btn:hover,.nav-btn.active{background:#292929}
+.nav-icon{width:22px;text-align:center;font-size:19px}
+.content{width:100%;max-width:1500px;margin:0 auto;padding:24px 30px 60px}
+.page-heading{font-size:22px;margin:4px 0 22px}
+.feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
+.video-card{min-width:0;background:transparent}
+.video-frame{width:100%;aspect-ratio:16/9;background:#000;border-radius:13px;overflow:hidden}
+.video-frame video{width:100%;height:100%;object-fit:contain;background:#000}
+.video-info{display:flex;gap:12px;padding:12px 2px}
+.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:#39246b;color:white;font-weight:800;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.avatar-btn{cursor:pointer;border:0;padding:0}.channel-link{color:inherit;text-decoration:none}.channel-link:hover{text-decoration:underline;color:#c4b5fd}.profile-stats{display:flex;gap:22px;flex-wrap:wrap;margin:12px 0;color:var(--muted)}.profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.video-copy{min-width:0;flex:1}
+.video-title{font-weight:700;font-size:16px;line-height:1.35;margin:0 0 7px;overflow-wrap:anywhere}
+.video-meta{font-size:13px;color:var(--muted);line-height:1.6}
+.card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 2px 12px}
+.action-btn{background:#292929;color:white;border-radius:18px;padding:8px 12px;font-size:13px}
+.action-btn.liked{background:#6d2452}
+.comments-area{border-top:1px solid var(--line);padding:12px 2px 4px}
+.comments-area>strong{font-size:14px}
+.comment-list{max-height:220px;overflow:auto;margin-top:8px}
+.comment{padding:8px 0;border-bottom:1px solid #292929;font-size:13px}
+.comment p{margin:5px 0;overflow-wrap:anywhere}
+.comment small{color:var(--muted)}
+.comment-form{display:flex;gap:8px;margin-top:10px}
+.comment-form input{flex:1;min-width:0;background:#222;color:white;border:1px solid #444;border-radius:20px;padding:10px 14px}
+.comment-form button{background:var(--accent2);color:white;border-radius:20px;padding:0 16px}
+.panel{max-width:650px;background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:16px;margin:0 auto 22px}
+.panel h2{margin-top:0}
+.field{width:100%;padding:13px 14px;margin:8px 0 14px;background:#222;border:1px solid #444;color:white;border-radius:9px;outline:none}
+textarea.field{min-height:110px;resize:vertical}
+.auth-wrap{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:24px}
+.auth-panel{width:min(100%,440px);background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:18px}
+.auth-panel h1{margin:0 0 6px;font-size:28px}
+.auth-panel .brand{margin-bottom:22px}
+.auth-switch{display:flex;gap:10px}
+.auth-switch button{flex:1}
+.status{min-height:22px;color:#c4b5fd;font-size:14px;margin:10px 0}
+.empty{padding:40px 18px;text-align:center;color:var(--muted);background:#181818;border-radius:14px}
+.profile-head{display:flex;align-items:center;gap:15px}
+.profile-head .avatar{width:58px;height:58px;flex-basis:58px;font-size:22px}
+.mobile-nav{display:none}
+#logout{background:#292929;color:white;border-radius:20px;padding:10px 14px}
+@media(max-width:1200px){.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .topbar{height:58px;padding:0 13px;gap:10px}
+ .brand{font-size:21px}
+ .menu-toggle{display:block}
+ .search-wrap{max-width:none}
+ .search-wrap input{padding:10px 12px;min-width:0}
+ .search-wrap button{padding:0 13px}
+ .top-actions .primary{display:none}
+ .layout{display:block}
+ .sidebar{display:none}
+ .sidebar.mobile-open{display:block;position:fixed;z-index:25;top:58px;bottom:62px;left:0;width:235px;height:auto;background:#151515;box-shadow:8px 0 24px #0009}
+ .content{padding:18px 12px 90px}
+ .feed-grid{display:block}
+ .video-card{margin-bottom:24px}
+ .video-frame{border-radius:0;margin-left:-12px;width:calc(100% + 24px)}
+ .video-info{padding:10px 2px}
+ .mobile-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;height:62px;background:#151515;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+ .mobile-nav button{background:transparent;color:#ddd;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:5px 10px}
+ .mobile-nav button span:first-child{font-size:20px}
+ .panel{padding:18px}
+ .auth-wrap{min-height:calc(100vh - 58px);padding:14px}
+ .auth-panel{padding:22px}
+ .page-heading{margin-bottom:16px}
 }
-.video-card{min-width:0;cursor:pointer}
-.thumb{
-  width:100%;aspect-ratio:16/9;background:#222;
-  border-radius:13px;overflow:hidden;
-}
-.thumb video{width:100%;height:100%;object-fit:cover}
-.video-info{display:flex;gap:11px;padding-top:11px}
-.avatar{
-  width:39px;height:39px;flex-shrink:0;
-  display:inline-flex;align-items:center;justify-content:center;
-  border-radius:50%;object-fit:cover;background:#444;
-  color:white;font-weight:bold;
-}
-.video-title{font-size:15px;font-weight:bold;line-height:1.4;margin-bottom:6px}
-.video-meta{font-size:12px;color:var(--muted);line-height:1.6}
-.empty{
-  text-align:center;padding:55px 15px;
-  background:var(--panel);color:var(--muted);border-radius:14px;
-}
-.loading{text-align:center;padding:50px;color:var(--muted)}
-.page{max-width:1000px;margin:auto}
-.watch-video{
-  display:block;width:100%;max-height:70vh;
-  background:#000;border-radius:13px;
-}
-.watch-title{font-size:23px;margin:17px 0}
-.watch-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-.channel-box{
-  display:flex;align-items:center;gap:15px;
-  padding:15px;margin:15px 0;
-  background:var(--panel);border-radius:12px;
-}
-.channel-box .avatar{width:52px;height:52px}
-.description{
-  padding:17px;background:var(--panel);
-  border-radius:12px;line-height:1.6;
-  white-space:pre-wrap;overflow-wrap:anywhere;
-}
-.comment-form{display:flex;gap:10px;margin:15px 0}
-.comment-form input{
-  flex:1;min-width:0;padding:12px;color:white;
-  background:#222;border:1px solid var(--border);border-radius:9px;
-}
-.comment{padding:13px 0;border-bottom:1px solid var(--border)}
-.comment strong{margin-right:8px}
-.profile-header{
-  display:flex;align-items:center;gap:18px;
-  padding:23px;margin-bottom:25px;
-  background:var(--panel);border-radius:14px;
-}
-.profile-header .avatar{width:80px;height:80px;font-size:26px}
-.profile-name{font-size:23px;font-weight:bold}
-.profile-stats{font-size:13px;color:var(--muted);margin-top:8px}
+@media(min-width:761px){.mobile-nav{display:none!important}}
 
-/* MODALS */
-.modal-bg{
-  display:none;position:fixed;inset:0;z-index:50;
-  align-items:center;justify-content:center;
-  padding:15px;background:#000b;
-  backdrop-filter:blur(5px);
-}
-.modal-bg.show{display:flex}
-.modal{
-  position:relative;width:min(440px,100%);
-  max-height:90vh;overflow:auto;padding:25px;
-  background:#191919;border:1px solid #333;
-  border-radius:17px;
-  box-shadow:0 15px 60px #0009;
-  animation:modalIn .2s ease;
-}
-@keyframes modalIn{
-  from{opacity:0;transform:translateY(12px) scale(.98)}
-  to{opacity:1;
+/* FAMEWEB watch page, guest mode and auth popup */
+.auth-modal{position:fixed;inset:0;z-index:100;background:#000b;display:grid;place-items:center;padding:18px}
+.auth-modal-card{position:relative;width:min(100%,460px);max-height:92vh;overflow:auto;background:#181818;border:1px solid #383838;border-radius:20px;padding:28px;box-shadow:0 24px 80px #0009}
+.auth-modal-card h2{line-height:1.25;margin:14px 0 8px}.profile-modal{position:fixed;inset:0;z-index:110;background:#000b;display:grid;place-items:center;padding:18px}.profile-modal-card{position:relative;width:min(100%,480px);max-height:92vh;overflow:auto;background:#181818;border:1px solid #383838;border-radius:20px;padding:26px;box-shadow:0 24px 80px #0009}.profile-modal-card h2{margin:0 0 18px}.profile-modal-actions{display:flex;gap:10px;flex-wrap:wrap}.profile-modal-actions button{flex:1}.modal-close{position:absolute;right:14px;top:12px;background:#292929;color:white;border-radius:50%;width:36px;height:36px;font-size:23px}
+.maybe-later{display:block;width:100%;margin-top:12px;padding:11px;background:transparent;color:#bbb;border:1px solid #444;border-radius:22px}
+.watch-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}.watch-player-wrap{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}.watch-player-wrap video{width:100%;height:100%;object-fit:contain;background:#000}.watch-title{font-size:21px;line-height:1.35;margin:15px 0}.watch-creator-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.watch-creator-copy{display:flex;flex-direction:column;min-width:100px;flex:1}.watch-creator-copy small{margin-top:4px}.watch-description{white-space:pre-wrap;background:#202020;padding:15px;border-radius:12px;margin:16px 0;line-height:1.55;overflow-wrap:anywhere}.suggested-wrap h3{margin:0 0 12px}.suggested-card{display:flex;gap:10px;margin:0 0 14px;cursor:pointer;min-width:0}.suggested-thumb{width:150px;aspect-ratio:16/9;flex:0 0 150px;background:#050505;border-radius:9px;overflow:hidden}.suggested-thumb video{width:100%;height:100%;object-fit:cover}.suggested-copy{min-width:0}.suggested-copy strong{font-size:14px;line-height:1.35;display:block;overflow-wrap:anywhere}.suggested-copy small{display:block;color:#aaa;margin-top:6px}.watch-comments{margin-top:18px}.watch-comments h3{font-size:17px;margin:0}.guest-note{color:#aaa;font-size:13px;margin:8px 0}
+@media(max-width:900px){.watch-layout{grid-template-columns:1fr}.suggested-wrap{margin-top:8px}.suggested-card{max-width:650px}}
+@media(max-width:760px){.watch-player-wrap{width:calc(100% + 24px);margin-left:-12px;border-radius:0}.watch-title{font-size:18px}.watch-creator-row{gap:8px}.suggested-thumb{width:125px;flex-basis:125px}.auth-modal-card{padding:22px}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+ <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+ <div class="brand">FAME<span>WEB</span></div>
+ <div class="search-wrap" id="searchWrap"><input id="searchInput" placeholder="Search videos"><button id="searchBtn" aria-label="Search">⌕</button></div>
+ <div class="top-actions"><button class="primary" id="topUpload">＋ Create</button><button id="logout" class="hidden">Logout</button></div>
+</header>
+
+<section id="auth" class="auth-wrap hidden">
+ <div class="auth-panel">
+  <div class="brand">FAME<span>WEB</span></div>
+  <h1>Watch. Create. Connect.</h1>
+  <p class="muted">Sign in or create your FAMEWEB account.</p>
+  <div id="signupFields">
+   <input class="field" id="username" placeholder="Username">
+   <input class="field" id="fullname" placeholder="Full name (optional)">
+  </div>
+  <input class="field" id="email" type="email" autocomplete="email" placeholder="Email address">
+  <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password (minimum 6 characters)">
+  <div class="auth-switch"><button class="primary" id="signup">Create account</button><button class="ghost" id="login">Login</button></div>
+  <p id="authMessage" class="status"></p>
+ </div>
+</section>
+
+<section id="app">
+ <div class="layout">
+  <aside class="sidebar" id="sidebar">
+   <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+   <button class="nav-btn" data-page="reels"><span class="nav-icon">▶</span>Videos</button>
+   <button class="nav-btn" data-page="upload"><span class="nav-icon">＋</span>Create</button>
+   <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>Your profile</button>
+  </aside>
+  <main class="content">
+   <p id="message" class="status"></p>
+   <section id="homePage"><h2 class="page-heading">Recommended videos</h2><div id="homeFeed" class="feed-grid"></div></section>
+   <section id="reelsPage" class="hidden"><h2 class="page-heading">Latest videos</h2><div id="reelsFeed" class="feed-grid"></div></section>
+   <section id="uploadPage" class="hidden">
+    <div class="panel">
+     <h2>Upload a video</h2>
+     <p class="muted">Share a video with the FAMEWEB community.</p>
+     <input class="field" id="title" placeholder="Video title">
+     <textarea class="field" id="description" maxlength="5000" placeholder="Tell viewers about your video"></textarea>
+     <label class="muted" for="tags">Tags (comma separated)</label>
+     <input class="field" id="tags" maxlength="500" placeholder="minecraft, gaming, survival">
+     <label class="muted" for="visibility">Visibility</label>
+     <select class="field" id="visibility"><option value="public">Public — anyone can watch</option><option value="private">Private — only you can see it</option></select>
+     <label class="muted" for="thumbnailFile">Custom thumbnail (optional, JPG/PNG/WebP, max 3 MB)</label>
+     <input class="field" id="thumbnailFile" type="file" accept="image/png,image/jpeg,image/webp">
+     <label for="videoFile" class="muted">Select MP4 video (maximum 50 MB)</label>
+     <input class="field" id="videoFile" type="file" accept="video/mp4">
+     <button class="primary" id="upload">Upload video</button>
+    </div>
+   </section>
+   <section id="profilePage" class="hidden">
+    <div class="panel">
+     <div class="profile-head"><div class="avatar" id="profileAvatar">F</div><div><h2 id="profileUsername">Your profile</h2><p class="muted" id="profileEmail"></p></div></div>
+     <div class="profile-stats"><span><b id="myFollowerCount">0</b> Followers</span><span><b id="myFollowingCount">0</b> Following</span></div>
+     <div class="profile-actions"><button class="primary" id="editProfileBtn">Edit profile</button></div>
+    </div>
+    <h2 class="page-heading">Your videos</h2><div id="myVideos" class="feed-grid"></div>
+   </section>
+   <section id="channelPage" class="hidden">
+    <div class="panel">
+     <div class="profile-head"><div class="avatar" id="channelAvatar">F</div><div><h2 id="channelName">Channel</h2><p class="muted" id="channelUsername"></p></div></div>
+     <div class="profile-stats"><span><b id="channelFollowers">0</b> Followers</span><span><b id="channelFollowing">0</b> Following</span><span><b id="channelVideoCount">0</b> Videos</span></div>
+     <button class="primary" id="followChannelBtn">Follow</button><button class="action-btn" id="reportChannelBtn">Report creator</button>
+    </div>
+    <h2 class="page-heading">Channel videos</h2><div id="channelVideos" class="feed-grid"></div>
+   </section>
+   <section id="watchPage" class="hidden">
+    <div class="watch-layout">
+     <div class="watch-main">
+      <div class="watch-player-wrap"><video id="watchPlayer" controls playsinline preload="metadata"></video></div>
+      <h2 id="watchTitle" class="watch-title"></h2>
+      <div class="watch-creator-row">
+       <button class="avatar avatar-btn" id="watchAvatar" aria-label="Open creator channel">F</button>
+       <div class="watch-creator-copy"><strong id="watchCreatorName">Creator</strong><small id="watchCreatorHandle" class="muted"></small></div>
+       <button class="primary" id="watchFollowBtn">Follow</button>
+       <button class="action-btn" id="watchLikeBtn">♡ Like</button>
+       <button class="action-btn" id="copyVideoLink">Copy link</button><button class="action-btn" id="watchReportBtn">Report video</button>
+      </div>
+      <div class="watch-description" id="watchDescription"></div>
+      <div class="comments-area watch-comments"><h3 id="watchCommentsTitle">Comments</h3><div id="watchCommentList" class="comment-list"></div>
+       <form id="watchCommentForm" class="comment-form"><input id="watchCommentInput" maxlength="1000" placeholder="Write a comment..." required><button type="submit">Post</button></form>
+      </div>
+     </div>
+     <aside class="suggested-wrap"><h3>Suggested videos</h3><div id="suggestedVideos"></div></aside>
+    </div>
+   </section>
+  </main>
+ </div>
+ <nav class="mobile-nav">
+  <button data-page="home"><span>⌂</span><span>Home</span></button>
+  <button data-page="reels"><span>▶</span><span>Videos</span></button>
+  <button data-page="upload"><span>⊕</span><span>Create</span></button>
+  <button data-page="profile"><span>◉</span><span>You</span></button>
+ </nav>
+</section>
+
+<div id="editProfileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+ <div class="profile-modal-card">
+  <button class="modal-close" id="closeProfileModal" aria-label="Close">×</button>
+  <div class="brand">FAME<span>WEB</span></div>
+  <h2 id="editProfileTitle">Edit your profile</h2>
+  <label class="muted" for="editUsername">Username</label>
+  <input class="field" id="editUsername" maxlength="30" placeholder="Username">
+  <label class="muted" for="editFullName">Full name</label>
+  <input class="field" id="editFullName" maxlength="60" placeholder="Your name">
+  <label class="muted" for="avatarFile">Channel logo</label>
+  <input class="field" id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <p class="muted">Logo image: JPG, PNG or WebP, maximum 3 MB.</p>
+  <div class="profile-modal-actions"><button class="primary" id="saveProfileBtn">Save changes</button><button class="ghost" id="cancelProfileBtn">Cancel</button></div>
+  <p id="profileEditMessage" class="status"></p>
+ </div>
+</div>
+
+<div id="authModal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+ <div class="auth-modal-card">
+  <button class="modal-close" id="closeAuthModal" aria-label="Close">×</button>
+  <div class="brand">FAME<span>WEB</span></div>
+  <h2 id="authModalTitle">Welcome to FAMEWEB! Start Your Journey 🚀</h2>
+  <p class="muted">Please sign up/login and start your journey.</p>
+  <div id="modalSignupFields"><input class="field" id="modalUsername" placeholder="Username"><input class="field" id="modalFullname" placeholder="Full name (optional)"></div>
+  <input class="field" id="modalEmail" type="email" autocomplete="email" placeholder="Email address">
+  <input class="field" id="modalPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 6 characters)">
+  <div class="auth-switch"><button class="primary" id="modalSignup">Create Account</button><button class="ghost" id="modalLogin">Login</button></div>
+  <button class="maybe-later" id="modalLater">Maybe later</button>
+  <p id="modalAuthMessage" class="status"></p>
+ </div>
+</div>
+
+<div id="editVideoModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editVideoTitle">
+ <div class="profile-modal-card">
+  <button class="modal-close" id="closeEditVideo" aria-label="Close">×</button>
+  <div class="brand">FAME<span>WEB</span></div><h2 id="editVideoTitle">Edit video settings</h2>
+  <label class="muted" for="editVideoTitleInput">Title</label><input class="field" id="editVideoTitleInput" maxlength="150" placeholder="Video title">
+  <label class="muted" for="editVideoDescription">Description</label><textarea class="field" id="editVideoDescription" maxlength="5000" placeholder="Description"></textarea>
+  <label class="muted" for="editVideoTags">Tags (comma separated)</label><input class="field" id="editVideoTags" maxlength="500" placeholder="gaming, minecraft">
+  <label class="muted" for="editVideoVisibility">Visibility</label><select class="field" id="editVideoVisibility"><option value="public">Public</option><option value="private">Private</option></select>
+  <label class="muted" for="editVideoThumbnail">Replace thumbnail (optional, JPG/PNG/WebP, max 3 MB)</label><input class="field" id="editVideoThumbnail" type="file" accept="image/png,image/jpeg,image/webp">
+  <div class="profile-modal-actions"><button class="primary" id="saveVideoSettings">Save settings</button><button class="ghost" id="cancelEditVideo">Cancel</button></div><p id="editVideoMessage" class="status"></p>
+ </div>
+</div>
+<div id="reportModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+ <div class="profile-modal-card">
+  <button class="modal-close" id="closeReport" aria-label="Close">×</button>
+  <div class="brand">FAME<span>WEB</span></div><h2 id="reportTitle">Report to FAMEWEB</h2>
+  <p class="muted" id="reportTargetLabel">Tell us what is wrong. You can report without logging in.</p>
+  <label class="muted" for="reportReason">Reason</label>
+  <select class="field" id="reportReason"><option value="Spam or misleading">Spam or misleading</option><option value="Harassment or bullying">Harassment or bullying</option><option value="Hate or abusive content">Hate or abusive content</option><option value="Violence or dangerous acts">Violence or dangerous acts</option><option value="Copyright concern">Copyright concern</option><option value="Sexual content">Sexual content</option><option value="Other">Other</option></select>
+  <label class="muted" for="reportDetails">Additional details (optional)</label><textarea class="field" id="reportDetails" maxlength="2000" placeholder="Add details to help us review"></textarea>
+  <div class="profile-modal-actions"><button class="primary" id="submitReport">Submit report</button><button class="ghost" id="cancelReport">Cancel</button></div><p id="reportMessage" class="status"></p>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://iucfbaedwkoafklwrdwt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
+if(!window.supabase){throw new Error('Supabase SDK did not load. Check your internet connection and refresh.');}
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let user=null, currentPage="home", currentVideo=null, currentChannelId=null, allVideos=[], reportTarget=null, editingVideo=null;
+const $=id=>document.getElementById(id);
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(t){$("message").textContent=t||"";}
+function authMsg(t){$("modalAuthMessage").textContent=t||"";}
+function setAvatar(el,url,fallback="F"){el.innerHTML=url?`<img src="${safe(url)}" alt="Channel logo">`:safe((fallback||"F").charAt(0).toUpperCase());}
+function showAuthModal(mode="signup"){$("authModal").classList.remove("hidden");setAuthMode(mode);authMsg("");}
+function hideAuthModal(){$("authModal").classList.add("hidden");}
+function setAuthMode(mode){const signup=mode!=="login";$('modalSignupFields').classList.toggle('hidden',!signup);$('modalSignup').classList.remove('hidden');$('modalLogin').classList.remove('hidden');$('authModalTitle').textContent=signup?'Welcome to FAMEWEB! Start Your Journey 🚀':'Welcome back to FAMEWEB';authMsg("");}
+function requireLogin(){showAuthModal("signup");}
+function showApp(){document.querySelector('#auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');hideAuthModal();renderRoute();}
+function go(path,replace=false){if(replace)history.replaceState({},'',path);else if(location.pathname!==path)history.pushState({},'',path);renderRoute();}
+function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
+function setPageVisibility(name){['home','reels','upload','profile','channel','watch'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
+async function renderRoute(){const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home')await loadVideos('homeFeed');if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
+function page(name){const paths={home:'/',reels:'/videos',upload:'/upload',profile:'/profile'};go(paths[name]||'/');}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
+$('topUpload').onclick=()=>page('upload');$('menuToggle').onclick=()=>$('sidebar').classList.toggle('mobile-open');
+window.addEventListener('popstate',()=>renderRoute());
+$('closeAuthModal').onclick=hideAuthModal;$('modalLater').onclick=hideAuthModal;$('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))hideAuthModal();});
+$('modalSignup').onclick=async()=>{const username=$('modalUsername').value.trim(),fullname=$('modalFullname').value.trim(),email=$('modalEmail').value.trim(),password=$('modalPassword').value;if(!username||!email||password.length<6){authMsg('Enter username, email and password of at least 6 characters.');return;}authMsg('Creating account...');const {data,error}=await db.auth.signUp({email,password,options:{data:{username,full_name:fullname}}});if(error){authMsg(error.message);return;}if(data.session){user=data.user;showApp();}else authMsg('Account created. Check your email to confirm, then login.');};
+$('modalLogin').onclick=async()=>{const email=$('modalEmail').value.trim(),password=$('modalPassword').value;if(!email||!password){authMsg('Enter email and password.');return;}authMsg('Logging in...');const {data,error}=await db.auth.signInWithPassword({email,password});if(error){authMsg(error.message);return;}user=data.user;showApp();};
+$('logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){msg(error.message);return;}user=null;$('logout').classList.add('hidden');go('/',true);msg('Logged out. You can still watch public videos as a guest.');};
+function parseTags(value){return String(value||'').split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean).slice(0,20);}
+function openReport(kind,id,label){reportTarget={kind,id,label};$('reportTargetLabel').textContent=`Reporting ${label}. You can report without logging in.`;$('reportDetails').value='';$('reportMessage').textContent='';$('reportModal').classList.remove('hidden');}
+function closeReport(){ $('reportModal').classList.add('hidden'); reportTarget=null; }
+$('closeReport').onclick=closeReport;$('cancelReport').onclick=closeReport;$('reportModal').addEventListener('click',e=>{if(e.target===$('reportModal'))closeReport();});
+$('submitReport').onclick=async()=>{if(!reportTarget)return;const btn=$('submitReport');btn.disabled=true;$('reportMessage').textContent='Submitting report...';try{const payload={id:crypto.randomUUID(),target_type:reportTarget.kind,target_id:reportTarget.id,reason:$('reportReason').value,details:$('reportDetails').value.trim()||null,reporter_id:user?.id||null,reporter_email:user?.email||null};const {error}=await db.from('reports').insert(payload);if(error)throw error;let emailNote='';try{const fn=await db.functions.invoke('send-report-email',{body:{report_id:payload.id,target_type:payload.target_type,target_id:payload.target_id,reason:payload.reason,details:payload.details,reporter_email:payload.reporter_email,target_label:reportTarget.label}});if(fn.error)emailNote=' Report saved; email notification could not be sent. Please configure the report email function.';}catch(e){emailNote=' Report saved; email notification is not configured yet.';}$('reportMessage').textContent='Thank you. Your report has been submitted.'+emailNote;setTimeout(closeReport,2300);}catch(e){$('reportMessage').textContent='Could not submit report: '+e.message;}finally{btn.disabled=false;}};
+function openEditVideo(v){if(!user||v.user_id!==user.id)return;editingVideo=v;$('editVideoTitleInput').value=v.title||'';$('editVideoDescription').value=v.description||'';$('editVideoTags').value=Array.isArray(v.tags)?v.tags.join(', '):'';$('editVideoVisibility').value=v.is_public===false?'private':'public';$('editVideoThumbnail').value='';$('editVideoMessage').textContent='';$('editVideoModal').classList.remove('hidden');}
+function closeEditVideo(){ $('editVideoModal').classList.add('hidden');editingVideo=null; }
+$('closeEditVideo').onclick=closeEditVideo;$('cancelEditVideo').onclick=closeEditVideo;$('editVideoModal').addEventListener('click',e=>{if(e.target===$('editVideoModal'))closeEditVideo();});
+$('saveVideoSettings').onclick=async()=>{if(!editingVideo||!user||editingVideo.user_id!==user.id)return;const title=$('editVideoTitleInput').value.trim(),description=$('editVideoDescription').value.trim(),tags=parseTags($('editVideoTags').value),visibility=$('editVideoVisibility').value,thumb=$('editVideoThumbnail').files[0],btn=$('saveVideoSettings');if(!title){$('editVideoMessage').textContent='Title is required.';return;}if(thumb&&(!/^image\/(png|jpeg|webp)$/.test(thumb.type)||thumb.size>3*1024*1024)){$('editVideoMessage').textContent='Thumbnail must be JPG, PNG or WebP under 3 MB.';return;}btn.disabled=true;$('editVideoMessage').textContent='Saving...';try{const changes={title,description,tags,is_public:visibility==='public'};if(thumb){const path=user.id+'/thumb_'+Date.now()+'_'+thumb.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('thumbnails').upload(path,thumb,{upsert:true,contentType:thumb.type});if(up.error)throw up.error;changes.thumbnail_url=db.storage.from('thumbnails').getPublicUrl(path).data.publicUrl;}const {error}=await db.from('videos').update(changes).eq('id',editingVideo.id).eq('user_id',user.id);if(error)throw error;closeEditVideo();msg('Video settings updated.');await loadMyVideos();if(currentPage==='home')await loadVideos('homeFeed');if(currentPage==='reels')await loadVideos('reelsFeed');}catch(e){$('editVideoMessage').textContent='Save failed: '+e.message;}finally{btn.disabled=false;}};
+
+async function getProfile(userId){const {data,error}=await db.from('profiles').select('id,username,full_name,avatar_url').eq('id',userId).maybeSingle();if(error)throw error;return data||{id:userId,username:'FAMEWEB user',full_name:'',avatar_url:null};}
+async function followStats(userId){const [a,b]=await Promise.all([db.from('channel_follows').select('follower_id',{count:'exact',head:true}).eq('following_id',userId),db.from('channel_follows').select('following_id',{count:'exact',head:true}).eq('follower_id',userId)]);if((a.error||b.error)&&!user)return {followers:0,following:0};if(a.error)throw a.error;if(b.error)throw b.error;return {followers:a.count||0,following:b.count||0};}
+async function loadProfile(){if(!user)return;try{const p=await getProfile(user.id),name=p.username||p.full_name||'FAMEWEB user';$('profileUsername').textContent='@'+name;setAvatar($('profileAvatar'),p.avatar_url,name);$('profileEmail').textContent=p.full_name||user.email||'';$('editUsername').value=p.username||'';$('editFullName').value=p.full_name||'';const st=await followStats(user.id);$('myFollowerCount').textContent=st.followers;$('myFollowingCount').textContent=st.following;}catch(e){msg('Profile: '+e.message);}}
+async function loadProfileAndVideos(){if(!user){requireLogin();return;}await loadProfile();await loadMyVideos();}
+$('editProfileBtn').onclick=()=>{$('profileEditMessage').textContent='';$('editProfileModal').classList.remove('hidden');};$('cancelProfileBtn').onclick=()=> $('editProfileModal').classList.add('hidden');$('closeProfileModal').onclick=()=> $('editProfileModal').classList.add('hidden');$('editProfileModal').addEventListener('click',e=>{if(e.target===$('editProfileModal'))$('editProfileModal').classList.add('hidden');});
+$('saveProfileBtn').onclick=async()=>{if(!user){requireLogin();return;}const username=$('editUsername').value.trim().replace(/^@/,''),full_name=$('editFullName').value.trim(),avatar=$('avatarFile').files[0];if(!username){msg('Username cannot be empty.');return;}if(!/^[a-zA-Z0-9._]{3,30}$/.test(username)){msg('Username must be 3-30 characters: letters, numbers, dot or underscore.');return;}if(avatar&&(!/^image\/(png|jpeg|webp)$/.test(avatar.type)||avatar.size>3*1024*1024)){msg('Choose PNG, JPG or WebP under 3 MB.');return;}const btn=$('saveProfileBtn');btn.disabled=true;msg('Saving profile...');try{let avatar_url;if(avatar){const path=user.id+'/'+Date.now()+'_'+avatar.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error}=await db.storage.from('avatars').upload(path,avatar,{upsert:true,contentType:avatar.type});if(error)throw error;avatar_url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;}const changes={id:user.id,username,full_name};if(avatar_url)changes.avatar_url=avatar_url;const {error}=await db.from('profiles').upsert(changes,{onConflict:'id'});if(error)throw error;$('avatarFile').value='';$('editProfileModal').classList.add('hidden');await loadProfile();msg('Profile updated successfully!');}catch(e){msg('Profile update failed: '+e.message);}finally{btn.disabled=false;}};
+async function getEngagement(videoId){const tasks=[db.from('likes').select('id',{count:'exact',head:true}).eq('video_id',videoId),db.from('comments').select('id,user_id,content,created_at').eq('video_id',videoId).order('created_at',{ascending:true})];if(user)tasks.push(db.from('likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle());const r=await Promise.all(tasks);return {likeCount:r[0].count||0,comments:r[1].data||[],liked:user?!!r[2]?.data:false,error:r[0].error||r[1].error||r[2]?.error||null};}
+function videoUrl(v){return db.storage.from('videos').getPublicUrl(v.storage_path).data.publicUrl;}
+async function renderVideoCard(v,target){let profile;try{profile=await getProfile(v.user_id);}catch(e){profile={username:'FAMEWEB user',avatar_url:null};}const eng=await getEngagement(v.id),card=document.createElement('article');card.className='video-card';card.innerHTML=`<div class="video-frame video-open" role="button" tabindex="0" aria-label="Watch ${safe(v.title)}"><video muted playsinline preload="metadata" src="${safe(videoUrl(v))}" ${v.thumbnail_url?`poster="${safe(v.thumbnail_url)}"`:""}></video></div><div class="video-info"><button class="avatar avatar-btn" type="button" aria-label="Open channel"></button><div class="video-copy"><h3 class="video-title video-open" tabindex="0">${safe(v.title)}</h3><div class="video-meta"><a href="#" class="channel-link">@${safe(profile.username||'FAMEWEB user')}</a> · ${new Date(v.created_at).toLocaleDateString()}</div><p class="video-meta">${safe(v.description||'')}</p></div></div><div class="card-actions"><button class="action-btn like-button ${eng.liked?'liked':''}" type="button">${eng.liked?'♥ Liked':'♡ Like'} · ${eng.likeCount}</button><span class="video-meta">${eng.comments.length} comments</span>${user&&user.id===v.user_id?'<button class="action-btn edit-video-button" type="button">Edit settings</button>':''}<button class="action-btn report-video-button" type="button">Report video</button></div>`;setAvatar(card.querySelector('.avatar-btn'),profile.avatar_url,profile.username);card.querySelector('.avatar-btn').onclick=()=>openChannel(v.user_id);card.querySelector('.channel-link').onclick=e=>{e.preventDefault();openChannel(v.user_id);};const open=()=>go('/watch/'+encodeURIComponent(v.id));card.querySelectorAll('.video-open').forEach(el=>{el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});card.querySelector('.report-video-button').onclick=()=>openReport('video',v.id,v.title||'video');const editBtn=card.querySelector('.edit-video-button');if(editBtn)editBtn.onclick=()=>openEditVideo(v);card.querySelector('.like-button').onclick=async()=>{if(!user){requireLogin();return;}const btn=card.querySelector('.like-button');btn.disabled=true;const res=eng.liked?await db.from('likes').delete().eq('video_id',v.id).eq('user_id',user.id):await db.from('likes').insert({video_id:v.id,user_id:user.id});btn.disabled=false;if(res.error){msg('Like error: '+res.error.message);return;}eng.liked=!eng.liked;eng.likeCount=Math.max(0,eng.likeCount+(eng.liked?1:-1));btn.classList.toggle('liked',eng.liked);btn.textContent=(eng.liked?'♥ Liked':'♡ Like')+' · '+eng.likeCount;};target.appendChild(card);}
+async function loadVideos(target){const box=$(target);box.innerHTML='<div class="empty">Loading videos...</div>';const {data,error}=await db.from('videos').select('*').eq('is_public',true).order('created_at',{ascending:false});if(error){box.innerHTML=`<div class="empty">${safe(error.message)}</div>`;return;}allVideos=data||[];const term=$('searchInput').value.trim().toLowerCase(),filtered=allVideos.filter(v=>!term||(v.title+' '+(v.description||'')).toLowerCase().includes(term));if(!filtered.length){box.innerHTML='<div class="empty">No public videos found yet.</div>';return;}box.innerHTML='';for(const v of filtered)await renderVideoCard(v,box);}
+async function loadMyVideos(){if(!user)return;const box=$('myVideos');box.innerHTML='<div class="empty">Loading your videos...</div>';const {data,error}=await db.from('videos').select('*').eq('user_id',user.id).order('created_at',{ascending:false});if(error){box.innerHTML=`<div class="empty">${safe(error.message)}</div>`;return;}if(!data?.length){box.innerHTML='<div class="empty">You have not uploaded any videos yet.</div>';return;}box.innerHTML='';for(const v of data)await renderVideoCard(v,box);}
+async function openChannel(userId,navigate=true){if(!userId)return;if(navigate&&location.pathname!='/channel/'+userId)history.pushState({},'','/channel/'+encodeURIComponent(userId));currentChannelId=userId;setPageVisibility('channel');$('channelVideos').innerHTML='<div class="empty">Loading channel...</div>';try{const [profile,stats,videos]=await Promise.all([getProfile(userId),followStats(userId),db.from('videos').select('*').eq('user_id',userId).eq('is_public',true).order('created_at',{ascending:false})]);if(videos.error)throw videos.error;$('channelName').textContent=profile.full_name||profile.username||'FAMEWEB user';$('reportChannelBtn').onclick=()=>openReport('creator',userId,profile.username||profile.full_name||'creator');$('channelUsername').textContent='@'+(profile.username||'FAMEWEB user');setAvatar($('channelAvatar'),profile.avatar_url,profile.username);$('channelFollowers').textContent=stats.followers;$('channelFollowing').textContent=stats.following;$('channelVideoCount').textContent=(videos.data||[]).length;const btn=$('followChannelBtn');btn.classList.toggle('hidden',!!user&&user.id===userId);let followed=false;if(user){const f=await db.from('channel_follows').select('follower_id').eq('follower_id',user.id).eq('following_id',userId).maybeSingle();if(f.error)throw f.error;followed=!!f.data;}btn.textContent=followed?'Following':'Follow';btn.onclick=async()=>{if(!user){requireLogin();return;}btn.disabled=true;const result=followed?await db.from('channel_follows').delete().eq('follower_id',user.id).eq('following_id',userId):await db.from('channel_follows').insert({follower_id:user.id,following_id:userId});btn.disabled=false;if(result.error){msg('Follow error: '+result.error.message);return;}followed=!followed;btn.textContent=followed?'Following':'Follow';const n=await followStats(userId);$('channelFollowers').textContent=n.followers;};const box=$('channelVideos');box.innerHTML='';if(!videos.data?.length){box.innerHTML='<div class="empty">This channel has no public videos yet.</div>';return;}for(const v of videos.data)await renderVideoCard(v,box);}catch(e){$('channelVideos').innerHTML=`<div class="empty">${safe(e.message)}</div>`;}}
+async function openWatch(videoId){setPageVisibility('watch');$('watchTitle').textContent='Loading video...';$('suggestedVideos').innerHTML='';const {data:v,error}=await db.from('videos').select('*').eq('id',videoId).eq('is_public',true).maybeSingle();if(error||!v){$('watchTitle').textContent=error?.message||'Video not found or not public.';$('watchPlayer').removeAttribute('src');return;}currentVideo=v;$('watchReportBtn').onclick=()=>openReport('video',v.id,v.title||'video');$('watchPlayer').src=videoUrl(v);$('watchPlayer').load();$('watchTitle').textContent=v.title; $('watchDescription').textContent=v.description||'No description.';let p;try{p=await getProfile(v.user_id);}catch(e){p={username:'FAMEWEB user',avatar_url:null};}$('watchCreatorName').textContent=p.full_name||p.username||'FAMEWEB user';$('watchCreatorHandle').textContent='@'+(p.username||'FAMEWEB user');setAvatar($('watchAvatar'),p.avatar_url,p.username);$('watchAvatar').onclick=()=>openChannel(v.user_id);$('watchCreatorName').onclick=()=>openChannel(v.user_id);let followed=false;const followBtn=$('watchFollowBtn');followBtn.classList.toggle('hidden',!!user&&user.id===v.user_id);if(user){const f=await db.from('channel_follows').select('follower_id').eq('follower_id',user.id).eq('following_id',v.user_id).maybeSingle();followed=!!f.data;}followBtn.textContent=followed?'Following':'Follow';followBtn.onclick=async()=>{if(!user){requireLogin();return;}const r=followed?await db.from('channel_follows').delete().eq('follower_id',user.id).eq('following_id',v.user_id):await db.from('channel_follows').insert({follower_id:user.id,following_id:v.user_id});if(r.error){msg(r.error.message);return;}followed=!followed;followBtn.textContent=followed?'Following':'Follow';};const eng=await getEngagement(v.id),likeBtn=$('watchLikeBtn');likeBtn.textContent=(eng.liked?'♥ Liked':'♡ Like')+' · '+eng.likeCount;likeBtn.onclick=async()=>{if(!user){requireLogin();return;}const r=eng.liked?await db.from('likes').delete().eq('video_id',v.id).eq('user_id',user.id):await db.from('likes').insert({video_id:v.id,user_id:user.id});if(r.error){msg(r.error.message);return;}eng.liked=!eng.liked;eng.likeCount+=eng.liked?1:-1;likeBtn.textContent=(eng.liked?'♥ Liked':'♡ Like')+' · '+eng.likeCount;};$('copyVideoLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/watch/'+v.id);$('copyVideoLink').textContent='Copied!';setTimeout(()=>$('copyVideoLink').textContent='Copy link',1400);}catch(e){msg('Copy is not available in this browser.');}};const list=$('watchCommentList');list.innerHTML='';$('watchCommentsTitle').textContent=`Comments (${eng.comments.length})`;for(const c of eng.comments){let cp;try{cp=await getProfile(c.user_id);}catch(e){cp={username:'FAMEWEB user'};}const item=document.createElement('div');item.className='comment';item.innerHTML=`<strong>${safe(cp.username||'FAMEWEB user')}</strong><p>${safe(c.content)}</p><small>${new Date(c.created_at).toLocaleString()}</small>`;if(user&&c.user_id===user.id){const del=document.createElement('button');del.className='action-btn';del.textContent='Delete';del.onclick=async()=>{const d=await db.from('comments').delete().eq('id',c.id).eq('user_id',user.id);if(d.error){msg(d.error.message);return;}item.remove();$('watchCommentsTitle').textContent=`Comments (${list.children.length})`;};item.appendChild(del);}list.appendChild(item);}$('watchCommentForm').onsubmit=async e=>{e.preventDefault();if(!user){requireLogin();return;}const input=$('watchCommentInput'),content=input.value.trim();if(!content)return;const {data,error}=await db.from('comments').insert({video_id:v.id,user_id:user.id,content}).select('id,user_id,content,created_at').single();if(error){msg('Comment error: '+error.message);return;}input.value='';const item=document.createElement('div');item.className='comment';item.innerHTML=`<strong>You</strong><p>${safe(data.content)}</p><small>${new Date(data.created_at).toLocaleString()}</small>`;list.appendChild(item);$('watchCommentsTitle').textContent=`Comments (${list.children.length})`;};const {data:suggested,error:se}=await db.from('videos').select('*').eq('is_public',true).neq('id',v.id).order('created_at',{ascending:false}).limit(12);const sug=$('suggestedVideos');if(se||!suggested?.length){sug.innerHTML='<p class="muted">No suggested videos yet.</p>';return;}for(const sv of suggested){let sp;try{sp=await getProfile(sv.user_id);}catch(e){sp={username:'FAMEWEB user'};}const row=document.createElement('div');row.className='suggested-card';row.innerHTML=`<div class="suggested-thumb"><video muted preload="metadata" src="${safe(videoUrl(sv))}"></video></div><div class="suggested-copy"><strong>${safe(sv.title)}</strong><small>${safe(sp.username||'FAMEWEB user')}</small><small>${new Date(sv.created_at).toLocaleDateString()}</small></div>`;row.onclick=()=>go('/watch/'+encodeURIComponent(sv.id));sug.appendChild(row);}}
+$('upload').onclick=async()=>{if(!user){requireLogin();return;}const title=$('title').value.trim(),description=$('description').value.trim(),tags=parseTags($('tags').value),visibility=$('visibility').value,file=$('videoFile').files[0],thumb=$('thumbnailFile').files[0];if(!title||!file){msg('Enter a title and select a video.');return;}if(file.type!=='video/mp4'){msg('Only MP4 videos are allowed.');return;}if(file.size>50*1024*1024){msg('Video must be below 50 MB.');return;}if(thumb&&(!/^image\/(png|jpeg|webp)$/.test(thumb.type)||thumb.size>3*1024*1024)){msg('Thumbnail must be JPG, PNG or WebP under 3 MB.');return;}$('upload').disabled=true;msg('Uploading video... Please wait.');try{const path=user.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await db.storage.from('videos').upload(path,file,{contentType:'video/mp4'});if(up)throw up;let thumbnail_url=null;if(thumb){const tp=user.id+'/thumb_'+Date.now()+'_'+thumb.name.replace(/[^a-zA-Z0-9._-]/g,'_');const tu=await db.storage.from('thumbnails').upload(tp,thumb,{upsert:true,contentType:thumb.type});if(tu.error)throw tu.error;thumbnail_url=db.storage.from('thumbnails').getPublicUrl(tp).data.publicUrl;}const record={user_id:user.id,title,description,tags,is_public:visibility==='public',storage_path:path};if(thumbnail_url)record.thumbnail_url=thumbnail_url;const {error}=await db.from('videos').insert(record);if(error)throw error;$('title').value='';$('description').value='';$('tags').value='';$('visibility').value='public';$('videoFile').value='';$('thumbnailFile').value='';msg('Video uploaded successfully!');page('home');}catch(e){msg('Upload failed: '+e.message);}finally{$('upload').disabled=false;}};
+function runSearch(){if(currentPage!=='home'&&currentPage!=='reels')page('home');else loadVideos(currentPage==='home'?'homeFeed':'reelsFeed');}$('searchBtn').onclick=runSearch;$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
+// F and I both toggle fullscreen while the watch player is active.
+document.addEventListener('keydown',async e=>{if((e.key.toLowerCase()==='f'||e.key.toLowerCase()==='i')&&currentPage==='watch'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const tag=document.activeElement?.tagName;if(['INPUT','TEXTAREA'].includes(tag))return;e.preventDefault();const player=$('watchPlayer');try{if(!document.fullscreenElement){if(player.requestFullscreen)await player.requestFullscreen();else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();}else await document.exitFullscreen();}catch(err){}}});
+async function start(){const {data,error}=await db.auth.getSession();if(error)msg(error.message);user=data?.session?.user||null;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.toggle('hidden',!user);await renderRoute();}
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$('logout').classList.toggle('hidden',!user);});
+start();
+</script>
+</body>
+</html>
