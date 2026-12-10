@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAMEWEB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:white;font-family:Arial}
+header{padding:18px;background:#191a25;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;color:#a78bfa;font-weight:bold}
+main{max-width:750px;margin:25px auto;padding:15px}
+.panel,.card{background:#1d1e29;padding:18px;border-radius:13px;margin-bottom:18px}
+input,textarea{width:100%;padding:13px;margin:8px 0 15px;background:#292a36;border:1px solid #444;color:white;border-radius:7px}
+button{padding:12px 18px;background:#8056ee;color:white;border:0;border-radius:8px;cursor:pointer}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button{background:#333}
+video{width:100%;max-height:500px;background:#000;border-radius:10px}
+.actions{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.action-btn{background:#333;padding:9px 13px}
+.action-btn.liked{background:#b4235a}
+.comment-list{margin-top:10px;border-top:1px solid #393a46;padding-top:8px}
+.comment{padding:8px 0;border-bottom:1px solid #30313d}
+.comment small{color:#aaa}
+.comment-form{display:flex;gap:8px;margin-top:10px}
+.comment-form input{margin:0;flex:1;min-width:0}
+.comment-form button{white-space:nowrap}
+.hidden{display:none!important}
+.muted{color:#aaa;font-size:13px}
+#auth{max-width:430px;margin:50px auto;padding:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">FAMEWEB</div>
+ <button id="logout" class="hidden">Logout</button>
+</header>
+
+<section id="auth">
+ <div class="panel">
+  <h1 class="logo">Welcome to FAMEWEB</h1>
+  <p class="muted">Create. Share. Connect.</p>
+  <input id="username" placeholder="Username">
+  <input id="fullname" placeholder="Full name">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password (minimum 6 characters)">
+  <button id="signup">Create Account</button>
+  <button id="login" style="background:#444">Login</button>
+  <p id="authMessage"></p>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+<main>
+ <nav>
+  <button data-page="home">Home</button>
+  <button data-page="reels">Reels</button>
+  <button data-page="upload">Create +</button>
+  <button data-page="profile">My Profile</button>
+ </nav>
+ <p id="message"></p>
+
+ <section id="homePage">
+  <h2>Home Feed</h2>
+  <div id="homeFeed"></div>
+ </section>
+
+ <section id="reelsPage" class="hidden">
+  <h2>Reels</h2>
+  <div id="reelsFeed"></div>
+ </section>
+
+ <section id="uploadPage" class="hidden">
+  <div class="panel">
+   <h2>Upload Video</h2>
+   <input id="title" placeholder="Video title">
+   <textarea id="description" placeholder="Description"></textarea>
+   <label>Select MP4 video (maximum 50 MB)</label>
+   <input id="videoFile" type="file" accept="video/mp4">
+   <button id="upload">Upload Video</button>
+  </div>
+ </section>
+
+ <section id="profilePage" class="hidden">
+  <div class="panel">
+   <h2>My Profile</h2>
+   <p id="profileEmail"></p>
+   <p id="profileUsername"></p>
+  </div>
+  <h2>My Videos</h2>
+  <div id="myVideos"></div>
+ </section>
+</main>
+</section>
+
+<script>
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://iucfbaedwkoafklwrdwt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user = null;
+
+const $ = id => document.getElementById(id);
+
+function msg(text){$("message").textContent=text}
+function safe(text){
+ return String(text??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showApp(){
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("logout").classList.remove("hidden");
+ $("profileEmail").textContent="Email: "+user.email;
+ loadProfile();
+ page("home");
+}
+
+function showAuth(text=""){
+ $("auth").classList.remove("hidden");
+ $("app").classList.add("hidden");
+ $("logout").classList.add("hidden");
+ $("authMessage").textContent=text;
+}
+
+// SIGNUP
+$("signup").onclick=async()=>{
+ const username=$("username").value.trim();
+ const fullname=$("fullname").value.trim();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!username||!email||password.length<6){
+  $("authMessage").textContent="Enter username, email and password (minimum 6 characters).";
+  return;
+ }
+
+ $("authMessage").textContent="Creating account...";
+
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{username,full_name:fullname}}
+ });
+
+ if(error){
+  $("authMessage").textContent=error.message;
+  return;
+ }
+
+ if(data.session){
+  user=data.user;
+  showApp();
+ }else{
+  $("authMessage").textContent="Account created! Check your email, confirm it and then login.";
+ }
+};
+
+// LOGIN
+$("login").onclick=async()=>{
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+
+ if(error){
+  $("authMessage").textContent=error.message;
+  return;
+ }
+
+ user=data.user;
+ showApp();
+};
+
+// LOGOUT
+$("logout").onclick=async()=>{
+ await db.auth.signOut();
+ user=null;
+ showAuth("Logged out successfully.");
+};
+
+// NAVIGATION
+document.querySelectorAll("nav button").forEach(btn=>{
+ btn.onclick=()=>page(btn.dataset.page);
+});
+
+function page(name){
+ ["home","reels","upload","profile"].forEach(p=>{
+  $(p+"Page").classList.toggle("hidden",p!==name);
+ });
+ if(name==="home")loadVideos("homeFeed");
+ if(name==="reels")loadVideos("reelsFeed");
+ if(name==="profile")loadMyVideos();
+}
+
+// PROFILE
+async function loadProfile(){
+ const {data}=await db.from("profiles")
+  .select("username,full_name")
+  .eq("id",user.id).maybeSingle();
+
+ $("profileUsername").textContent="Username: "+(data?.username||"User");
+}
+
+// LIKES + COMMENTS HELPERS
+async function getEngagement(videoId){
+ const [likesResult, myLikeResult, commentsResult] = await Promise.all([
+  db.from("likes").select("id", {count:"exact", head:true}).eq("video_id",videoId),
+  db.from("likes").select("id").eq("video_id",videoId).eq("user_id",user.id).maybeSingle(),
+  db.from("comments").select("id, user_id, content, created_at").eq("video_id",videoId).order("created_at",{ascending:true})
+ ]);
+ return {
+  likeCount: likesResult.count || 0,
+  liked: !!myLikeResult.data,
+  comments: commentsResult.data || [],
+  error: likesResult.error || myLikeResult.error || commentsResult.error
+ };
+}
+
+async function renderVideoCard(v, targetBox, showDelete=false){
+ const {data:file}=db.storage.from("videos").getPublicUrl(v.storage_path);
+ const {data:profile}=await db.from("profiles")
+  .select("username").eq("id",v.user_id).maybeSingle();
+ const engagement=await getEngagement(v.id);
+
+ const card=document.createElement("div");
+ card.className="card";
+ card.innerHTML=`
+  <h3>${safe(v.title)}</h3>
+  <p class="muted">By ${safe(profile?.username||"FAMEWEB user")}</p>
+  <video controls playsinline preload="metadata" src="${safe(file.publicUrl)}"></video>
+  <p>${safe(v.description)}</p>
+  <div class="actions">
+   <button class="action-btn like-button ${engagement.liked?'liked':''}" type="button">${engagement.liked?'♥ Liked':'♡ Like'} · <span class="like-count">${engagement.likeCount}</span></button>
+  </div>
+  <div class="comments-area">
+   <strong>Comments (${engagement.comments.length})</strong>
+   <div class="comment-list"></div>
+   <form class="comment-form">
+    <input class="comment-input" maxlength="1000" placeholder="Write a comment..." required>
+    <button type="submit">Post</button>
+   </form>
+  </div>
+ `;
+ const likeButton=card.querySelector(".like-button");
+ likeButton.onclick=async()=>{
+  likeButton.disabled=true;
+  if(engagement.liked){
+   const {error}=await db.from("likes").delete().eq("video_id",v.id).eq("user_id",user.id);
+   if(error){msg("Unlike error: "+error.message);likeButton.disabled=false;return;}
+   engagement.liked=false;
+   engagement.likeCount=Math.max(0,engagement.likeCount-1);
+  }else{
+   const {error}=await db.from("likes").insert({video_id:v.id,user_id:user.id});
+   if(error){msg("Like error: "+error.message);likeButton.disabled=false;return;}
+   engagement.liked=true;
+   engagement.likeCount+=1;
+  }
+  likeButton.classList.toggle("liked",engagement.liked);
+  likeButton.innerHTML=`${engagement.liked?'♥ Liked':'♡ Like'} · <span class="like-count">${engagement.likeCount}</span>`;
+  likeButton.disabled=false;
+ };
+ const list=card.querySelector(".comment-list");
+ for(const comment of engagement.comments){
+  const {data:commentProfile}=await db.from("profiles").select("username").eq("id",comment.user_id).maybeSingle();
+  const item=document.createElement("div");
+  item.className="comment";
+  item.innerHTML=`<strong>${safe(commentProfile?.username||"FAMEWEB user")}</strong><p>${safe(comment.content)}</p><small>${new Date(comment.created_at).toLocaleString()}</small>`;
+  if(comment.user_id===user.id){
+   const del=document.createElement("button");
+   del.type="button"; del.className="action-btn"; del.textContent="Delete";
+   del.onclick=async()=>{
+    const {error}=await db.from("comments").delete().eq("id",comment.id).eq("user_id",user.id);
+    if(error){msg("Comment delete error: "+error.message);return;}
+    item.remove();
+    const heading=card.querySelector(".comments-area strong");
+    heading.textContent=`Comments (${list.children.length})`;
+   };
+   item.appendChild(del);
+  }
+  list.appendChild(item);
+ }
+ card.querySelector(".comments-area strong").textContent=`Comments (${engagement.comments.length})`;
+ card.querySelector(".comment-form").onsubmit=async(e)=>{
+  e.preventDefault();
+  const input=card.querySelector(".comment-input");
+  const content=input.value.trim();
+  if(!content)return;
+  const submit=card.querySelector(".comment-form button");
+  submit.disabled=true;
+  const {error}=await db.from("comments").insert({video_id:v.id,user_id:user.id,content});
+  submit.disabled=false;
+  if(error){msg("Comment error: "+error.message);return;}
+  input.value="";
+  const item=document.createElement("div");
+  item.className="comment";
+  item.innerHTML=`<strong>You</strong><p>${safe(content)}</p><small>${new Date().toLocaleString()}</small>`;
+  list.appendChild(item);
+  card.querySelector(".comments-area strong").textContent=`Comments (${list.children.length})`;
+ };
+ targetBox.appendChild(card);
+}
+
+// VIDEO FEED
+async function loadVideos(target){
+ const box=$(target);
+ box.textContent="Loading videos...";
+ const {data,error}=await db.from("videos")
+  .select("*").eq("is_public",true)
+  .order("created_at",{ascending:false});
+ if(error){box.textContent=error.message;return}
+ if(!data.length){box.textContent="No videos yet. Upload the first video!";return}
+ box.innerHTML="";
+ for(const v of data){
+  await renderVideoCard(v,box,false);
+ }
+}
+
+// VIDEO UPLOAD
+$("upload").onclick=async()=>{
+ const title=$("title").value.trim();
+ const description=$("description").value.trim();
+ const file=$("videoFile").files[0];
+
+ if(!title||!file){msg("Enter a title and select a video.");return}
+ if(file.type!=="video/mp4"){msg("Only MP4 videos are allowed.");return}
+ if(file.size>50*1024*1024){msg("Video must be below 50 MB.");return}
+
+ $("upload").disabled=true;
+ msg("Uploading video... Please wait.");
+
+ const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+ const {error:upError}=await db.storage.from("videos")
+  .upload(path,file,{contentType:"video/mp4"});
+
+ if(upError){
+  msg("Upload error: "+upError.message);
+  $("upload").disabled=false;
+  return;
+ }
+
+ const {error:dbError}=await db.from("videos").insert({
+  user_id:user.id,
+  title,
+  description,
+  storage_path:path,
+  is_public:true
+ });
+
+ $("upload").disabled=false;
+
+ if(dbError){
+  msg("Video uploaded but database error: "+dbError.message);
+  return;
+ }
+
+ $("title").value="";
+ $("description").value="";
+ $("videoFile").value="";
+ msg("Video uploaded successfully!");
+ page("home");
+};
+
+// MY VIDEOS
+async function loadMyVideos(){
+ const box=$("myVideos");
+ box.textContent="Loading...";
+ const {data,error}=await db.from("videos")
+  .select("*").eq("user_id",user.id)
+  .order("created_at",{ascending:false});
+ if(error){box.textContent=error.message;return}
+ if(!data.length){box.textContent="You have not uploaded any videos.";return}
+ box.innerHTML="";
+ for(const v of data){
+  await renderVideoCard(v,box,true);
+ }
+}
+
+// RESTORE LOGIN
+async function start(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  user=data.session.user;
+  showApp();
+ }else{
+  showAuth();
+ }
+}
+start();
+</script>
+</body>
+</html>
