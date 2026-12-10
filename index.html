@@ -5,11 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f0f0f">
-
-<!-- GOOGLE ADSENSE VERIFICATION -->
 <meta name="google-adsense-account" content="ca-pub-8248785663977337">
-
-<title>FAMEWEB</title>
+<title>FAMEWEB - Watch, Create, Connect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -24,6 +21,7 @@ button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
+
 .topbar{
  height:64px;position:sticky;top:0;z-index:20;
  background:#111;border-bottom:1px solid var(--line);
@@ -44,6 +42,7 @@ button{cursor:pointer;border:0}
 .top-actions{display:flex;align-items:center;gap:12px;white-space:nowrap}
 .primary{background:var(--accent2);color:white;padding:11px 16px;border-radius:22px;font-weight:700}
 .ghost{background:#292929;color:white;padding:10px 14px;border-radius:20px}
+
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 64px)}
 .sidebar{
  position:sticky;top:64px;height:calc(100vh - 64px);
@@ -92,6 +91,7 @@ button{cursor:pointer;border:0}
  border:1px solid #444;border-radius:20px;padding:10px 14px
 }
 .comment-form button{background:var(--accent2);color:white;border-radius:20px;padding:0 16px}
+
 .panel{
  max-width:650px;background:var(--panel);border:1px solid var(--line);
  padding:24px;border-radius:16px;margin:0 auto 22px
@@ -117,6 +117,37 @@ textarea.field{min-height:110px;resize:vertical}
 .profile-head .avatar{width:58px;height:58px;flex-basis:58px;font-size:22px}
 .mobile-nav{display:none}
 #logout{background:#292929;color:white;border-radius:20px;padding:10px 14px}
+
+/* FOOTER */
+.site-footer{
+ background:#151515;border-top:1px solid #303030;
+ padding:28px 15px;text-align:center;color:#aaa;font-size:14px;
+}
+.site-footer a{
+ color:#c4b5fd;text-decoration:none;margin:0 12px;
+ cursor:pointer;display:inline-block;padding:5px
+}
+.site-footer a:hover{text-decoration:underline}
+
+/* ABOUT AND PRIVACY PAGES */
+.legal-overlay{
+ position:fixed;inset:0;z-index:100;
+ background:#000d;display:flex;justify-content:center;
+ align-items:center;padding:15px
+}
+.legal-box{
+ width:100%;max-width:760px;max-height:90vh;overflow-y:auto;
+ background:#181818;border:1px solid #383838;
+ border-radius:16px;padding:25px;color:#eee;line-height:1.7
+}
+.legal-box h1{color:#c4b5fd;margin-top:0}
+.legal-box h2{font-size:18px;margin-top:22px;color:white}
+.legal-box p,.legal-box li{color:#ccc}
+.legal-box a{color:#c4b5fd}
+.legal-close{
+ background:#7c3aed;color:white;padding:10px 20px;
+ border-radius:20px;margin-bottom:18px
+}
 
 @media(max-width:1200px){
  .feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -155,6 +186,8 @@ textarea.field{min-height:110px;resize:vertical}
  .auth-wrap{min-height:calc(100vh - 58px);padding:14px}
  .auth-panel{padding:22px}
  .page-heading{margin-bottom:16px}
+ .legal-box{padding:18px}
+ .site-footer{padding-bottom:80px}
 }
 @media(min-width:761px){
  .mobile-nav{display:none!important}
@@ -256,19 +289,14 @@ textarea.field{min-height:110px;resize:vertical}
 
     <div class="panel hidden" id="editProfilePanel">
      <h2>Edit profile</h2>
-
      <label class="muted" for="editUsername">Username</label>
      <input class="field" id="editUsername" maxlength="30" placeholder="Username">
-
      <label class="muted" for="editFullName">Name</label>
      <input class="field" id="editFullName" maxlength="60" placeholder="Your name">
-
      <label class="muted" for="avatarFile">Channel logo</label>
      <input class="field" id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
-
      <button class="primary" id="saveProfileBtn">Save changes</button>
      <button class="ghost" id="cancelProfileBtn">Cancel</button>
-
      <p class="muted">Logo image: JPG, PNG or WebP, maximum 3 MB.</p>
     </div>
 
@@ -285,13 +313,11 @@ textarea.field{min-height:110px;resize:vertical}
        <p class="muted" id="channelUsername"></p>
       </div>
      </div>
-
      <div class="profile-stats">
       <span><b id="channelFollowers">0</b> Followers</span>
       <span><b id="channelFollowing">0</b> Following</span>
       <span><b id="channelVideoCount">0</b> Videos</span>
      </div>
-
      <button class="primary" id="followChannelBtn">Follow</button>
     </div>
 
@@ -308,6 +334,84 @@ textarea.field{min-height:110px;resize:vertical}
   <button data-page="profile"><span>◉</span><span>You</span></button>
  </nav>
 </section>
+
+<!-- FOOTER: AVAILABLE WITHOUT LOGIN -->
+<footer class="site-footer">
+ <p>© 2026 FAMEWEB. All rights reserved.</p>
+ <a href="#about-us" onclick="openLegal('about');return false;">About Us</a>
+ <a href="#privacy-policy" onclick="openLegal('privacy');return false;">Privacy Policy</a>
+ <a href="mailto:shadowbyte41@gmail.com">Contact Us</a>
+</footer>
+
+<!-- ABOUT US AND PRIVACY POLICY -->
+<div id="legalOverlay" class="legal-overlay hidden">
+ <div class="legal-box">
+  <button class="legal-close" onclick="closeLegal()">← Back</button>
+
+  <div id="aboutContent" class="hidden">
+   <h1>About Us</h1>
+   <p>Welcome to FAMEWEB!</p>
+
+   <p>FAMEWEB is a video-sharing platform where users can upload videos, watch content, like videos, comment and follow their favourite creators.</p>
+
+   <p>Our mission is to provide creators and viewers with a simple platform to share videos and connect with the community.</p>
+
+   <h2>What We Offer</h2>
+   <ul>
+    <li>Video uploading and viewing.</li>
+    <li>User profiles and creator channels.</li>
+    <li>Likes and comments.</li>
+    <li>Follow your favourite creators.</li>
+   </ul>
+
+   <h2>Contact Us</h2>
+   <p>For questions, suggestions or support, contact us at:</p>
+   <p><a href="mailto:shadowbyte41@gmail.com">shadowbyte41@gmail.com</a></p>
+  </div>
+
+  <div id="privacyContent" class="hidden">
+   <h1>Privacy Policy</h1>
+   <p>Last Updated: December 10, 2026</p>
+
+   <p>At FAMEWEB, we respect your privacy. This Privacy Policy explains what information we collect and how it is used when you visit or use our website.</p>
+
+   <h2>1. Information We Collect</h2>
+   <p>When you use FAMEWEB, we may collect information such as your email address, username, profile information, uploaded videos, comments and other information you voluntarily provide.</p>
+
+   <h2>2. How We Use Your Information</h2>
+   <ul>
+    <li>To create and manage user accounts.</li>
+    <li>To provide video uploading and viewing features.</li>
+    <li>To enable likes, comments and follows.</li>
+    <li>To maintain website security.</li>
+    <li>To improve our services.</li>
+   </ul>
+
+   <h2>3. Cookies</h2>
+   <p>FAMEWEB and its third-party partners may use cookies and similar technologies to improve website functionality and user experience.</p>
+
+   <h2>4. Google AdSense and Advertising</h2>
+   <p>FAMEWEB may display advertisements through third-party advertising services such as Google AdSense. Google and its partners may use cookies to show advertisements based on users' visits to this website or other websites.</p>
+   <p>Users can learn more about Google's advertising practices and manage their advertising preferences through Google's advertising settings.</p>
+
+   <h2>5. Data Storage and Security</h2>
+   <p>FAMEWEB uses Supabase for account authentication, database storage and uploaded content. We take reasonable steps to protect user information.</p>
+
+   <h2>6. Third-Party Services</h2>
+   <p>Our website may use third-party services. These services have their own privacy policies and terms of use.</p>
+
+   <h2>7. Children's Privacy</h2>
+   <p>FAMEWEB does not knowingly collect personal information from children in violation of applicable laws.</p>
+
+   <h2>8. Changes to This Privacy Policy</h2>
+   <p>We may update this Privacy Policy from time to time. Any updates will be published on this page.</p>
+
+   <h2>9. Contact Us</h2>
+   <p>If you have questions about this Privacy Policy, contact us at:</p>
+   <p><a href="mailto:shadowbyte41@gmail.com">shadowbyte41@gmail.com</a></p>
+  </div>
+ </div>
+</div>
 
 <script>
 /* SUPABASE CONFIGURATION */
@@ -331,6 +435,25 @@ function safe(value){
 
 function msg(text){$("message").textContent=text||"";}
 function authMsg(text){$("authMessage").textContent=text||"";}
+
+/* ABOUT AND PRIVACY */
+function openLegal(type){
+ $("legalOverlay").classList.remove("hidden");
+ $("aboutContent").classList.toggle("hidden",type!=="about");
+ $("privacyContent").classList.toggle("hidden",type!=="privacy");
+}
+
+function closeLegal(){
+ $("legalOverlay").classList.add("hidden");
+}
+
+$("legalOverlay").addEventListener("click",function(e){
+ if(e.target===$("legalOverlay"))closeLegal();
+});
+
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape")closeLegal();
+});
 
 function showAuth(text=""){
  $("auth").classList.remove("hidden");
@@ -375,7 +498,6 @@ document.querySelectorAll("[data-page]").forEach(btn=>{
 });
 
 $("topUpload").onclick=()=>page("upload");
-
 $("menuToggle").onclick=()=>$("sidebar").classList.toggle("mobile-open");
 
 /* SIGNUP */
@@ -458,10 +580,7 @@ async function getProfile(userId){
  if(error)throw error;
 
  return data||{
-  id:userId,
-  username:"FAMEWEB user",
-  full_name:"",
-  avatar_url:null
+  id:userId,username:"FAMEWEB user",full_name:"",avatar_url:null
  };
 }
 
@@ -490,20 +609,16 @@ async function loadProfile(){
 
  try{
   const profile=await getProfile(user.id);
-
   const name=profile.username||profile.full_name||"FAMEWEB user";
 
   $("profileUsername").textContent="@"+name;
-
   setAvatar($("profileAvatar"),profile.avatar_url,name);
-
   $("profileEmail").textContent=profile.full_name||user.email||"";
 
   $("editUsername").value=profile.username||"";
   $("editFullName").value=profile.full_name||"";
 
   const stats=await followStats(user.id);
-
   $("myFollowerCount").textContent=stats.followers;
   $("myFollowingCount").textContent=stats.following;
 
@@ -521,7 +636,7 @@ $("cancelProfileBtn").onclick=()=>{
  $("avatarFile").value="";
 };
 
-/* COMPLETE EDIT PROFILE SAVE FUNCTION */
+/* EDIT PROFILE SAVE */
 $("saveProfileBtn").onclick=async()=>{
  const username=$("editUsername").value.trim().replace(/^@/,"");
  const full_name=$("editFullName").value.trim();
@@ -555,10 +670,7 @@ $("saveProfileBtn").onclick=async()=>{
 
    const {error:upErr}=await db.storage
     .from("avatars")
-    .upload(path,avatar,{
-     upsert:false,
-     contentType:avatar.type
-    });
+    .upload(path,avatar,{upsert:false,contentType:avatar.type});
 
    if(upErr)throw new Error("Avatar upload: "+upErr.message);
 
@@ -566,7 +678,6 @@ $("saveProfileBtn").onclick=async()=>{
   }
 
   const changes={username,full_name};
-
   if(avatar_url)changes.avatar_url=avatar_url;
 
   const {data,error}=await db.from("profiles")
@@ -582,9 +693,7 @@ $("saveProfileBtn").onclick=async()=>{
 
   $("avatarFile").value="";
   $("editProfilePanel").classList.add("hidden");
-
   await loadProfile();
-
   msg("Profile updated successfully!");
 
  }catch(e){
@@ -635,7 +744,6 @@ async function openChannel(userId){
 
   $("channelName").textContent=profile.full_name||username;
   $("channelUsername").textContent="@"+username;
-
   setAvatar($("channelAvatar"),profile.avatar_url,username);
 
   $("channelFollowers").textContent=stats.followers;
@@ -643,7 +751,6 @@ async function openChannel(userId){
   $("channelVideoCount").textContent=(videos.data||[]).length;
 
   const followBtn=$("followChannelBtn");
-
   followBtn.classList.toggle("hidden",userId===user.id);
   followBtn.textContent=follow.data?"Following":"Follow";
 
@@ -665,7 +772,6 @@ async function openChannel(userId){
    }
 
    follow.data=follow.data?null:{follower_id:user.id};
-
    followBtn.textContent=follow.data?"Following":"Follow";
 
    const updated=await followStats(userId);
@@ -727,9 +833,7 @@ async function renderVideoCard(v,target){
 
  const engagement=await getEngagement(v.id);
 
- if(engagement.error){
-  msg("Engagement: "+engagement.error.message);
- }
+ if(engagement.error)msg("Engagement: "+engagement.error.message);
 
  const card=document.createElement("article");
  card.className="video-card";
@@ -741,15 +845,12 @@ async function renderVideoCard(v,target){
 
   <div class="video-info">
    <button class="avatar avatar-btn" type="button" aria-label="Open channel">F</button>
-
    <div class="video-copy">
     <h3 class="video-title">${safe(v.title)}</h3>
-
     <div class="video-meta">
      <a href="#" class="channel-link">@${safe(profile.username||"FAMEWEB user")}</a>
      · ${new Date(v.created_at).toLocaleDateString()}
     </div>
-
     <p class="video-meta">${safe(v.description||"")}</p>
    </div>
   </div>
@@ -764,7 +865,6 @@ async function renderVideoCard(v,target){
   <div class="comments-area">
    <strong>Comments (${engagement.comments.length})</strong>
    <div class="comment-list"></div>
-
    <form class="comment-form">
     <input class="comment-input" maxlength="1000" placeholder="Write a comment..." required>
     <button type="submit">Post</button>
@@ -773,9 +873,7 @@ async function renderVideoCard(v,target){
  `;
 
  const creatorAvatar=card.querySelector(".avatar-btn");
-
  setAvatar(creatorAvatar,profile.avatar_url,profile.username||"F");
-
  creatorAvatar.onclick=()=>openChannel(v.user_id);
 
  card.querySelector(".channel-link").onclick=e=>{
@@ -791,8 +889,7 @@ async function renderVideoCard(v,target){
 
   if(engagement.liked){
    const {error}=await db.from("likes").delete()
-    .eq("video_id",v.id)
-    .eq("user_id",user.id);
+    .eq("video_id",v.id).eq("user_id",user.id);
 
    if(error){
     msg("Unlike error: "+error.message);
@@ -819,12 +916,10 @@ async function renderVideoCard(v,target){
   }
 
   likeButton.classList.toggle("liked",engagement.liked);
-
   likeButton.innerHTML=`
    ${engagement.liked?"♥ Liked":"♡ Like"} ·
    <span class="like-count">${engagement.likeCount}</span>
   `;
-
   likeButton.disabled=false;
  };
 
@@ -833,9 +928,7 @@ async function renderVideoCard(v,target){
 
  for(const comment of engagement.comments){
   const {data:commentProfile}=await db.from("profiles")
-   .select("username")
-   .eq("id",comment.user_id)
-   .maybeSingle();
+   .select("username").eq("id",comment.user_id).maybeSingle();
 
   const item=document.createElement("div");
   item.className="comment";
@@ -848,7 +941,6 @@ async function renderVideoCard(v,target){
 
   if(comment.user_id===user.id){
    const del=document.createElement("button");
-
    del.type="button";
    del.className="action-btn";
    del.textContent="Delete";
@@ -857,8 +949,7 @@ async function renderVideoCard(v,target){
     if(!confirm("Delete this comment?"))return;
 
     const {error}=await db.from("comments").delete()
-     .eq("id",comment.id)
-     .eq("user_id",user.id);
+     .eq("id",comment.id).eq("user_id",user.id);
 
     if(error){
      msg("Comment delete error: "+error.message);
@@ -866,7 +957,6 @@ async function renderVideoCard(v,target){
     }
 
     item.remove();
-
     card.querySelector(".comments-area strong").textContent=
      `Comments (${list.children.length})`;
    };
@@ -883,18 +973,13 @@ async function renderVideoCard(v,target){
 
   const input=card.querySelector(".comment-input");
   const content=input.value.trim();
-
   if(!content)return;
 
   const submit=card.querySelector(".comment-form button");
   submit.disabled=true;
 
   const {data,error}=await db.from("comments")
-   .insert({
-    video_id:v.id,
-    user_id:user.id,
-    content
-   })
+   .insert({video_id:v.id,user_id:user.id,content})
    .select("id,user_id,content,created_at")
    .single();
 
@@ -909,7 +994,6 @@ async function renderVideoCard(v,target){
 
   const item=document.createElement("div");
   item.className="comment";
-
   item.innerHTML=`
    <strong>You</strong>
    <p>${safe(data.content)}</p>
@@ -928,7 +1012,6 @@ async function renderVideoCard(v,target){
 /* LOAD VIDEOS */
 async function loadVideos(target){
  const box=$(target);
-
  box.innerHTML='<div class="empty">Loading videos...</div>';
 
  const {data,error}=await db.from("videos")
@@ -964,12 +1047,10 @@ async function loadVideos(target){
 /* MY VIDEOS */
 async function loadMyVideos(){
  const box=$("myVideos");
-
  box.innerHTML='<div class="empty">Loading your videos...</div>';
 
  const {data,error}=await db.from("videos")
-  .select("*")
-  .eq("user_id",user.id)
+  .select("*").eq("user_id",user.id)
   .order("created_at",{ascending:false});
 
  if(error){
@@ -1027,11 +1108,8 @@ $("upload").onclick=async()=>{
  }
 
  const {error:dbError}=await db.from("videos").insert({
-  user_id:user.id,
-  title,
-  description,
-  storage_path:path,
-  is_public:true
+  user_id:user.id,title,description,
+  storage_path:path,is_public:true
  });
 
  $("upload").disabled=false;
@@ -1083,5 +1161,6 @@ async function start(){
 
 start();
 </script>
+
 </body>
 </html>
