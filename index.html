@@ -293,7 +293,51 @@ function parseTags(value){return String(value||'').split(',').map(x=>x.trim().re
 function openReport(kind,id,label){reportTarget={kind,id,label};$('reportTargetLabel').textContent=`Reporting ${label}. You can report without logging in.`;$('reportDetails').value='';$('reportMessage').textContent='';$('reportModal').classList.remove('hidden');}
 function closeReport(){ $('reportModal').classList.add('hidden'); reportTarget=null; }
 $('closeReport').onclick=closeReport;$('cancelReport').onclick=closeReport;$('reportModal').addEventListener('click',e=>{if(e.target===$('reportModal'))closeReport();});
-$('submitReport').onclick=async()=>{if(!reportTarget)return;const btn=$('submitReport');btn.disabled=true;$('reportMessage').textContent='Submitting report...';try{const payload={id:crypto.randomUUID(),target_type:reportTarget.kind,target_id:reportTarget.id,reason:$('reportReason').value,details:$('reportDetails').value.trim()||null,reporter_id:user?.id||null,reporter_email:user?.email||null};const {error}=await db.from('reports').insert(payload);if(error)throw error;let emailNote='';try{const fn=await db.functions.invoke('send-report-email',{body:{report_id:payload.id,target_type:payload.target_type,target_id:payload.target_id,reason:payload.reason,details:payload.details,reporter_email:payload.reporter_email,target_label:reportTarget.label}});if(fn.error)emailNote=' Report saved; email notification could not be sent. Please configure the report email function.';}catch(e){emailNote=' Report saved; email notification is not configured yet.';}$('reportMessage').textContent='Thank you. Your report has been submitted.'+emailNote;setTimeout(closeReport,2300);}catch(e){$('reportMessage').textContent='Could not submit report: '+e.message;}finally{btn.disabled=false;}};
+$('submitReport').onclick=async()=>{
+  if(!reportTarget)return;
+  const btn=$('submitReport');
+  btn.disabled=true;
+  $('reportMessage').textContent='Submitting report...';
+  try{
+    const payload={
+      id:crypto.randomUUID(),
+      target_type:reportTarget.kind,
+      target_id:reportTarget.id,
+      reason:$('reportReason').value,
+      details:$('reportDetails').value.trim()||null,
+      reporter_id:user?.id||null,
+      reporter_email:user?.email||null
+    };
+    const {error:insertError}=await db.from('reports').insert(payload);
+    if(insertError)throw insertError;
+
+    // The report is saved first. Email is a separate notification.
+    let emailNote='';
+    const {data:emailData,error:emailError}=await db.functions.invoke('send-report-email',{
+      body:{
+        report_id:payload.id,
+        target_type:payload.target_type,
+        target_id:payload.target_id,
+        reason:payload.reason,
+        details:payload.details,
+        reporter_email:payload.reporter_email,
+        target_label:reportTarget.label
+      }
+    });
+    if(emailError||emailData?.error){
+      console.error('Report email failed:',emailError||emailData.error);
+      emailNote=' Your report was saved, but the email notification failed. Please check the Edge Function and Resend settings.';
+    }else{
+      emailNote=' Email notification sent to the FAMEWEB admin.';
+    }
+    $('reportMessage').textContent='Thank you. Your report has been submitted.'+emailNote;
+    setTimeout(closeReport,3000);
+  }catch(e){
+    $('reportMessage').textContent='Could not submit report: '+(e?.message||String(e));
+  }finally{
+    btn.disabled=false;
+  }
+};
 function openEditVideo(v){if(!user||v.user_id!==user.id)return;editingVideo=v;$('editVideoTitleInput').value=v.title||'';$('editVideoDescription').value=v.description||'';$('editVideoTags').value=Array.isArray(v.tags)?v.tags.join(', '):'';$('editVideoVisibility').value=v.is_public===false?'private':'public';$('editVideoThumbnail').value='';$('editVideoMessage').textContent='';$('editVideoModal').classList.remove('hidden');}
 function closeEditVideo(){ $('editVideoModal').classList.add('hidden');editingVideo=null; }
 $('closeEditVideo').onclick=closeEditVideo;$('cancelEditVideo').onclick=closeEditVideo;$('editVideoModal').addEventListener('click',e=>{if(e.target===$('editVideoModal'))closeEditVideo();});
