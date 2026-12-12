@@ -148,6 +148,7 @@ textarea.field{min-height:110px;resize:vertical}
 @media(max-width:760px){.notification-panel{position:fixed;top:60px;right:10px}}
 
 
+.profile-content-tabs{display:flex;gap:9px;margin:22px 0 16px;border-bottom:1px solid var(--line,#333);padding-bottom:10px}.content-tab{background:#202020;color:#bbb;border:1px solid #383838;border-radius:22px;padding:9px 20px;cursor:pointer;font-weight:700}.content-tab.active{background:#6d42d8;color:#fff;border-color:#6d42d8}
 /* FAMEWEB SHORTS */
 .shorts-feed{height:min(78vh,820px);min-height:520px;max-width:520px;margin:0 auto;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:16px;background:#050505;overscroll-behavior:contain}
 .short-card{height:100%;min-height:520px;position:relative;scroll-snap-align:start;background:#050505;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -218,7 +219,10 @@ textarea.field{min-height:110px;resize:vertical}
      <div class="profile-stats"><span><b id="myFollowerCount">0</b> Followers</span><span><b id="myFollowingCount">0</b> Following</span></div>
      <div class="profile-actions"><button class="primary" id="editProfileBtn">Edit profile</button></div>
     </div>
-    <h2 class="page-heading">Your videos</h2><div id="myVideos" class="feed-grid"></div><h2 class="page-heading">Your Shorts</h2><div id="profileShorts" class="shorts-feed" style="height:500px"></div>
+    <div class="profile-content-tabs" data-content-tabs="profile"><button class="content-tab active" data-content-tab="all">All</button><button class="content-tab" data-content-tab="videos">Videos</button><button class="content-tab" data-content-tab="shorts">Shorts</button></div>
+    <div data-content-panel="all"><h2 class="page-heading">All content</h2><h3 class="page-heading">Videos</h3><div id="myVideos" class="feed-grid"></div><h3 class="page-heading">Shorts</h3><div id="profileShorts" class="shorts-feed" style="height:500px"></div></div>
+    <div data-content-panel="videos" class="hidden"><h2 class="page-heading">Videos</h2><div id="myVideosOnly" class="feed-grid"></div></div>
+    <div data-content-panel="shorts" class="hidden"><h2 class="page-heading">Shorts</h2><div id="profileShortsOnly" class="shorts-feed" style="height:500px"></div></div>
    </section>
    <section id="channelPage" class="hidden">
     <div class="panel">
@@ -226,7 +230,10 @@ textarea.field{min-height:110px;resize:vertical}
      <div class="profile-stats"><span><b id="channelFollowers">0</b> Followers</span><span><b id="channelFollowing">0</b> Following</span><span><b id="channelVideoCount">0</b> Videos</span></div>
      <button class="primary" id="followChannelBtn">Follow</button><button class="action-btn" id="reportChannelBtn">Report creator</button>
     </div>
-    <h2 class="page-heading">Channel videos</h2><div id="channelVideos" class="feed-grid"></div><h2 class="page-heading">Channel Shorts</h2><div id="channelShorts" class="shorts-feed" style="height:500px"></div>
+    <div class="profile-content-tabs" data-content-tabs="channel"><button class="content-tab active" data-content-tab="all">All</button><button class="content-tab" data-content-tab="videos">Videos</button><button class="content-tab" data-content-tab="shorts">Shorts</button></div>
+    <div data-content-panel="all"><h2 class="page-heading">All content</h2><h3 class="page-heading">Videos</h3><div id="channelVideos" class="feed-grid"></div><h3 class="page-heading">Shorts</h3><div id="channelShorts" class="shorts-feed" style="height:500px"></div></div>
+    <div data-content-panel="videos" class="hidden"><h2 class="page-heading">Videos</h2><div id="channelVideosOnly" class="feed-grid"></div></div>
+    <div data-content-panel="shorts" class="hidden"><h2 class="page-heading">Shorts</h2><div id="channelShortsOnly" class="shorts-feed" style="height:500px"></div></div>
    </section>
    <section id="watchPage" class="hidden">
     <div class="watch-layout">
@@ -572,10 +579,14 @@ start();
  }
  async function loadShorts(target,owner=null){const box=$s(target);if(!box)return;box.innerHTML='<div class="short-empty">Loading Shorts…</div>';let query=db.from('fameweb_shorts').select('*').order('created_at',{ascending:false}).limit(60);if(owner)query=query.eq('user_id',owner);else query=query.eq('is_public',true).eq('status','published');const {data,error}=await query;if(error){box.innerHTML='<div class="short-empty">Shorts could not load. Run the FAMEWEB Shorts SQL setup first.<br>'+safe(error.message)+'</div>';return;}shortRows=data||[];box.innerHTML='';if(!shortRows.length){box.innerHTML='<div class="short-empty">No Shorts have been published yet.</div>';return;}for(const s of shortRows)await renderShort(s,box);}
 
- const oldOpenChannel=openChannel;openChannel=async function(id,navigate=true){await oldOpenChannel(id,navigate);await loadShorts('channelShorts',id);};
+ const oldOpenChannel=openChannel;openChannel=async function(id,navigate=true){await oldOpenChannel(id,navigate);await loadShorts('channelShorts',id);await oldOpenChannelContentCopies(id);};
+ async function oldOpenChannelContentCopies(id){const {data,error}=await db.from('videos').select('*').eq('user_id',id).eq('is_public',true).order('created_at',{ascending:false});const box=$s('channelVideosOnly');if(box){box.innerHTML='';if(error)box.innerHTML='<div class="empty">Videos could not load.</div>';else if(!data?.length)box.innerHTML='<div class="empty">This creator has no public videos yet.</div>';else for(const v of data)await renderVideoCard(v,box);}await loadShorts('channelShortsOnly',id);} 
+
+
+ document.querySelectorAll('[data-content-tabs]').forEach(group=>{group.querySelectorAll('[data-content-tab]').forEach(btn=>btn.addEventListener('click',()=>{const section=group.dataset.contentTabs,kind=btn.dataset.contentTab;group.querySelectorAll('[data-content-tab]').forEach(b=>b.classList.toggle('active',b===btn));const root=group.parentElement;root.querySelectorAll('[data-content-panel]').forEach(panel=>panel.classList.toggle('hidden',panel.dataset.contentPanel!==kind));}));});
  document.querySelectorAll('[data-page="shorts"]').forEach(b=>b.addEventListener('click',()=>page('shorts')));
  const originalPage=page;page=function(name){if(name==='shorts'){go('/shorts');return;}originalPage(name);};
- const originalRoute=renderRoute;renderRoute=async function(){if(location.pathname==='/shorts'){if(user){try{if(!await verifyAccountAccess(user))return;}catch(e){msg(e.message);return;}}setPageVisibility('shorts');$('sidebar').classList.remove('mobile-open');await loadShorts('shortsFeed');return;}await originalRoute();if(user&&location.pathname==='/profile')await loadShorts('profileShorts',user.id);};
+ const originalRoute=renderRoute;renderRoute=async function(){if(location.pathname==='/shorts'){if(user){try{if(!await verifyAccountAccess(user))return;}catch(e){msg(e.message);return;}}setPageVisibility('shorts');$('sidebar').classList.remove('mobile-open');await loadShorts('shortsFeed');return;}await originalRoute();if(user&&location.pathname==='/profile'){await loadShorts('profileShorts',user.id);const {data,error}=await db.from('videos').select('*').eq('user_id',user.id).order('created_at',{ascending:false});const vb=$s('myVideosOnly');if(vb){vb.innerHTML='';if(error)vb.innerHTML='<div class="empty">Videos could not load.</div>';else if(!data?.length)vb.innerHTML='<div class="empty">You have not uploaded any videos yet.</div>';else for(const v of data)await renderVideoCard(v,vb);}await loadShorts('profileShortsOnly',user.id);} };
  if(location.pathname==='/shorts')renderRoute();
 })();
 </script>
