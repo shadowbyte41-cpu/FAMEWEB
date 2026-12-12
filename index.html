@@ -409,6 +409,14 @@ textarea.field{min-height:110px;resize:vertical}
 </div>
 
 <div id="adminNoticeModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminNoticeTitle"><div class="profile-modal-card" style="text-align:center"><div class="brand">FAME<span>WEB</span></div><div id="adminNoticeStar" class="celebration-star" style="font-size:42px;margin:12px">✦</div><h2 id="adminNoticeTitle">Congratulations!</h2><p id="adminNoticeMessage" class="muted" style="font-size:15px"></p><button class="primary" id="adminNoticeClose">Awesome!</button></div></div>
+<div id="uploadSuccessModal" class="upload-success-modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadSuccessTitle">
+ <div class="upload-success-card">
+  <div class="upload-success-check">✓</div>
+  <h2 id="uploadSuccessTitle">Video uploaded successfully!</h2>
+  <p>Your video is now saved on FAMEWEB.</p>
+  <button type="button" class="primary" id="uploadSuccessClose">Awesome!</button>
+ </div>
+</div>
 <script>
 const SUPABASE_URL = "https://iucfbaedwkoafklwrdwt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
@@ -615,7 +623,7 @@ async function uploadVideoWithProgress(path,file){
  });
 }
 
-$('upload').onclick=async()=>{if(!user){requireLogin();return;}const title=$('title').value.trim(),description=$('description').value.trim(),tags=parseTags($('tags').value),visibility=$('visibility').value,file=$('videoFile').files[0],thumb=$('thumbnailFile').files[0];if(!title||!file){msg('Enter a title and select a video.');return;}if(file.type!=='video/mp4'){msg('Only MP4 videos are allowed.');return;}if(file.size>50*1024*1024){msg('Video must be below 50 MB.');return;}if(thumb&&(!/^image\/(png|jpeg|webp)$/.test(thumb.type)||thumb.size>3*1024*1024)){msg('Thumbnail must be JPG, PNG or WebP under 3 MB.');return;}$('upload').disabled=true;updateUploadProgress(0,'Preparing your video…','Connecting securely to FAMEWEB storage…');msg('Uploading video... Please wait.');try{const path=user.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');await uploadVideoWithProgress(path,file);let thumbnail_url=null;if(thumb){const tp=user.id+'/thumb_'+Date.now()+'_'+thumb.name.replace(/[^a-zA-Z0-9._-]/g,'_');const tu=await db.storage.from('thumbnails').upload(tp,thumb,{upsert:true,contentType:thumb.type});if(tu.error)throw tu.error;thumbnail_url=db.storage.from('thumbnails').getPublicUrl(tp).data.publicUrl;}const record={user_id:user.id,title,description,tags,is_public:visibility==='public',storage_path:path};if(thumbnail_url)record.thumbnail_url=thumbnail_url;const {error}=await db.from('videos').insert(record);if(error)throw error;$('title').value='';$('description').value='';$('tags').value='';$('visibility').value='public';$('videoFile').value='';$('thumbnailFile').value='';updateUploadProgress(100,'Upload successful!','Your video has been saved.');msg('Video uploaded successfully!');page('home');showUploadSuccess();}catch(e){hideUploadProgress();msg('Upload failed: '+e.message);}finally{$('upload').disabled=false;}};
+$('upload').onclick=async()=>{if(!user){requireLogin();return;}const title=$('title').value.trim(),description=$('description').value.trim(),tags=parseTags($('tags').value),visibility=$('visibility').value,file=$('videoFile').files[0],thumb=$('thumbnailFile').files[0];if(!title||!file){msg('Enter a title and select a video.');return;}if(file.type!=='video/mp4'){msg('Only MP4 videos are allowed.');return;}if(file.size>50*1024*1024){msg('Video must be below 50 MB.');return;}if(thumb&&(!/^image\/(png|jpeg|webp)$/.test(thumb.type)||thumb.size>3*1024*1024)){msg('Thumbnail must be JPG, PNG or WebP under 3 MB.');return;}$('upload').disabled=true;updateUploadProgress(0,'Preparing your video…','Connecting securely to FAMEWEB storage…');msg('Uploading video... Please wait.');try{const path=user.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');await uploadVideoWithProgress(path,file);let thumbnail_url=null;if(thumb){const tp=user.id+'/thumb_'+Date.now()+'_'+thumb.name.replace(/[^a-zA-Z0-9._-]/g,'_');const tu=await db.storage.from('thumbnails').upload(tp,thumb,{upsert:true,contentType:thumb.type});if(tu.error)throw tu.error;thumbnail_url=db.storage.from('thumbnails').getPublicUrl(tp).data.publicUrl;}const record={user_id:user.id,title,description,tags,is_public:visibility==='public',storage_path:path};if(thumbnail_url)record.thumbnail_url=thumbnail_url;const {error}=await db.from('videos').insert(record);if(error)throw error;$('title').value='';$('description').value='';$('tags').value='';$('visibility').value='public';$('videoFile').value='';$('thumbnailFile').value='';updateUploadProgress(100,'Upload successful!','Your video has been saved.');msg('Video uploaded successfully!');page('home');showUploadSuccess();}catch(e){updateUploadProgress(0,'Upload failed','Please check the error message and try again.');msg('Upload failed: '+(e.message||'Unknown error'));}finally{$('upload').disabled=false;}};
 function runSearch(){if(currentPage!=='home'&&currentPage!=='reels')page('home');else loadVideos(currentPage==='home'?'homeFeed':'reelsFeed');}$('searchBtn').onclick=runSearch;$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
 // F and I both toggle fullscreen while the watch player is active.
 document.addEventListener('keydown',async e=>{if((e.key.toLowerCase()==='f'||e.key.toLowerCase()==='i')&&currentPage==='watch'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const tag=document.activeElement?.tagName;if(['INPUT','TEXTAREA'].includes(tag))return;e.preventDefault();const player=$('watchPlayer');try{if(!document.fullscreenElement){if(player.requestFullscreen)await player.requestFullscreen();else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();}else await document.exitFullscreen();}catch(err){}}});
@@ -667,14 +675,7 @@ start();
 </script>
 
 
-<div id="uploadSuccessModal" class="upload-success-modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadSuccessTitle">
- <div class="upload-success-card">
-  <div class="upload-success-check">✓</div>
-  <h2 id="uploadSuccessTitle">Video uploaded successfully!</h2>
-  <p>Your video is now saved on FAMEWEB.</p>
-  <button type="button" class="primary" id="uploadSuccessClose">Awesome!</button>
- </div>
-</div>
+
 
 </body>
 </html>
