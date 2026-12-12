@@ -147,6 +147,14 @@ textarea.field{min-height:110px;resize:vertical}
 .notification-item small{display:block;color:#999;margin-top:4px}.notification-empty{padding:24px 8px;text-align:center;color:#aaa;font-size:13px}
 @media(max-width:760px){.notification-panel{position:fixed;top:60px;right:10px}}
 
+
+/* FAMEWEB SHORTS */
+.shorts-feed{height:min(78vh,820px);min-height:520px;max-width:520px;margin:0 auto;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:16px;background:#050505;overscroll-behavior:contain}
+.short-card{height:100%;min-height:520px;position:relative;scroll-snap-align:start;background:#050505;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.short-card video{width:100%;height:100%;max-height:820px;object-fit:contain;background:#000}
+.short-overlay{position:absolute;inset:auto 0 0;padding:70px 85px 22px 16px;background:linear-gradient(transparent,#000c);pointer-events:none}
+.short-overlay>*{pointer-events:auto}.short-title{font-weight:700;margin:0 0 8px;overflow-wrap:anywhere}.short-actions{position:absolute;right:12px;bottom:26px;display:flex;flex-direction:column;gap:13px;align-items:center}.short-actions button{background:#161616cc;color:white;border:1px solid #ffffff30;border-radius:50%;width:46px;height:46px;font-size:18px}.short-actions small{font-size:11px;color:white;text-align:center}.short-user{font-weight:700;color:white;cursor:pointer}.short-meta{font-size:12px;color:#ddd;line-height:1.5}.short-form{max-width:650px;margin:0 auto 20px}.short-form .field{display:block}.short-empty{padding:35px;text-align:center;color:#aaa}
+@media(max-width:760px){.shorts-feed{height:calc(100dvh - 180px);min-height:450px;margin:0 -12px;border-radius:0}.short-card{min-height:450px}.short-card video{object-fit:contain}.short-overlay{padding-right:75px}.short-actions{right:9px;bottom:20px}}
 </style>
 </head>
 <body>
@@ -178,6 +186,7 @@ textarea.field{min-height:110px;resize:vertical}
   <aside class="sidebar" id="sidebar">
    <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
    <button class="nav-btn" data-page="reels"><span class="nav-icon">▶</span>Videos</button>
+    <button class="nav-btn" data-page="shorts"><span class="nav-icon">▣</span>Shorts</button>
    <button class="nav-btn" data-page="upload"><span class="nav-icon">＋</span>Create</button>
    <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>Your profile</button>
    <button class="nav-btn" data-page="studio"><span class="nav-icon">✦</span>Creator Studio</button>
@@ -186,6 +195,7 @@ textarea.field{min-height:110px;resize:vertical}
    <p id="message" class="status"></p>
    <section id="homePage"><div id="spotlightSection" class="hidden"><h2 class="page-heading">★ Creator Spotlight</h2><div id="spotlightFeed" class="feed-grid"></div></div><h2 class="page-heading">Recommended videos</h2><div id="homeFeed" class="feed-grid"></div></section>
    <section id="reelsPage" class="hidden"><h2 class="page-heading">Latest videos</h2><div id="reelsFeed" class="feed-grid"></div></section>
+    <section id="shortsPage" class="hidden"><h2 class="page-heading">FAMEWEB Shorts</h2><p class="muted">Swipe or scroll to watch vertical videos.</p><div id="shortsFeed" class="shorts-feed"><div class="short-empty">Loading Shorts…</div></div></section>
    <section id="uploadPage" class="hidden">
     <div class="panel">
      <h2>Upload a video</h2>
@@ -203,14 +213,14 @@ textarea.field{min-height:110px;resize:vertical}
      <button class="primary" id="upload">Upload video</button>
     </div>
    </section>
-   <section id="studioPage" class="hidden"><div class="panel"><h2>✦ Creator Studio — Your Badges</h2><p class="muted">Choose which of your awarded badges you want to display publicly beside your name. Only badges awarded by FAMEWEB can be applied.</p><div id="studioBadges"><div class="empty">Loading your badges...</div></div><p id="studioMessage" class="status"></p></div></section>
+   <section id="studioPage" class="hidden"><div class="panel short-form"><h2>▣ Upload a Short</h2><p class="muted">Vertical MP4 video, maximum 60 seconds and 50 MB.</p><input id="shortTitle" class="field" maxlength="100" placeholder="Short title / caption"><input id="shortTags" class="field" maxlength="300" placeholder="Hashtags (e.g. #gaming #minecraft)"><select id="shortVisibility" class="field"><option value="true">Public</option><option value="false">Private</option></select><input id="shortFile" class="field" type="file" accept="video/mp4,video/webm"><button id="uploadShortBtn" class="primary">Upload Short</button><p id="shortUploadMsg" class="status"></p></div><div class="panel"><h2>My Shorts</h2><div id="myShorts"><div class="empty">Your Shorts will appear here.</div></div></div><div class="panel"><h2>✦ Creator Studio — Your Badges</h2><p class="muted">Choose which of your awarded badges you want to display publicly beside your name. Only badges awarded by FAMEWEB can be applied.</p><div id="studioBadges"><div class="empty">Loading your badges...</div></div><p id="studioMessage" class="status"></p></div></section>
    <section id="profilePage" class="hidden">
     <div class="panel">
      <div class="profile-head"><div class="avatar" id="profileAvatar">F</div><div><h2><span id="profileUsername">Your profile</span><span id="profileBadges" class="creator-badges"></span></h2><p class="muted"><span id="profileEmail"></span><span id="profileFullNameBadges" class="creator-badges"></span></p></div></div>
      <div class="profile-stats"><span><b id="myFollowerCount">0</b> Followers</span><span><b id="myFollowingCount">0</b> Following</span></div>
      <div class="profile-actions"><button class="primary" id="editProfileBtn">Edit profile</button></div>
     </div>
-    <h2 class="page-heading">Your videos</h2><div id="myVideos" class="feed-grid"></div>
+    <h2 class="page-heading">Your videos</h2><div id="myVideos" class="feed-grid"></div><h2 class="page-heading">Your Shorts</h2><div id="profileShorts" class="shorts-feed" style="height:500px"></div>
    </section>
    <section id="channelPage" class="hidden">
     <div class="panel">
@@ -218,7 +228,7 @@ textarea.field{min-height:110px;resize:vertical}
      <div class="profile-stats"><span><b id="channelFollowers">0</b> Followers</span><span><b id="channelFollowing">0</b> Following</span><span><b id="channelVideoCount">0</b> Videos</span></div>
      <button class="primary" id="followChannelBtn">Follow</button><button class="action-btn" id="reportChannelBtn">Report creator</button>
     </div>
-    <h2 class="page-heading">Channel videos</h2><div id="channelVideos" class="feed-grid"></div>
+    <h2 class="page-heading">Channel videos</h2><div id="channelVideos" class="feed-grid"></div><h2 class="page-heading">Channel Shorts</h2><div id="channelShorts" class="shorts-feed" style="height:500px"></div>
    </section>
    <section id="watchPage" class="hidden">
     <div class="watch-layout">
@@ -292,6 +302,7 @@ textarea.field{min-height:110px;resize:vertical}
  <nav class="mobile-nav">
   <button data-page="home"><span>⌂</span><span>Home</span></button>
   <button data-page="reels"><span>▶</span><span>Videos</span></button>
+  <button data-page="shorts"><span>▣</span><span>Shorts</span></button>
   <button data-page="upload"><span>⊕</span><span>Create</span></button>
   <button data-page="profile"><span>◉</span><span>You</span></button>
   <button data-page="studio"><span>✦</span><span>Studio</span></button>
@@ -396,10 +407,10 @@ async function verifyAccountAccess(u){
 }
 function showApp(){document.querySelector('#auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');hideAuthModal();renderRoute();}
 function go(path,replace=false){if(replace)history.replaceState({},'',path);else if(location.pathname!==path)history.pushState({},'',path);renderRoute();}
-function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/terms')return {page:'terms'};if(p==='/privacy')return {page:'privacy'};if(p==='/about')return {page:'about'};if(p==='/contact')return {page:'contact'};if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p==='/studio')return {page:'studio'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
-function setPageVisibility(name){['home','reels','upload','profile','studio','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
-async function renderRoute(){if(user){try{if(!await verifyAccountAccess(user)){go('/',true);return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;setupNotifications();go('/',true);return;}}const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home'){await loadSpotlightsFeed();await loadVideos('homeFeed');}if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='studio'){if(!user){requireLogin();go('/',true);return;}await loadStudioBadges();}if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
-function page(name){const paths={home:'/',reels:'/videos',upload:'/upload',profile:'/profile',studio:'/studio'};go(paths[name]||'/');}
+function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/terms')return {page:'terms'};if(p==='/privacy')return {page:'privacy'};if(p==='/about')return {page:'about'};if(p==='/contact')return {page:'contact'};if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/shorts')return {page:'shorts'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p==='/studio')return {page:'studio'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
+function setPageVisibility(name){['home','reels','shorts','upload','profile','studio','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
+async function renderRoute(){if(user){try{if(!await verifyAccountAccess(user)){go('/',true);return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;setupNotifications();go('/',true);return;}}const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home'){await loadSpotlightsFeed();await loadVideos('homeFeed');}if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='shorts')await loadShorts('shortsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='studio'){if(!user){requireLogin();go('/',true);return;}await loadStudioBadges();}if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
+function page(name){const paths={home:'/',reels:'/videos',shorts:'/shorts',upload:'/upload',profile:'/profile',studio:'/studio'};go(paths[name]||'/');}
 const legalPaths={terms:'/terms',privacy:'/privacy',about:'/about',contact:'/contact',home:'/'};document.querySelectorAll('[data-legal-link]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(legalPaths[a.dataset.legalLink]||'/');}));$('footerYear').textContent=new Date().getFullYear();
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
 $('topUpload').onclick=()=>page('upload');$('menuToggle').onclick=()=>$('sidebar').classList.toggle('mobile-open');
@@ -548,5 +559,45 @@ async function start(){const {data,error}=await db.auth.getSession();if(error)ms
 db.auth.onAuthStateChange(async(_event,session)=>{const nextUser=session?.user||null;const changed=user?.id!==nextUser?.id;if(changed&&nextUser){try{if(!await verifyAccountAccess(nextUser)){user=null;setupNotifications();return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;}}user=nextUser;$('logout').classList.toggle('hidden',!user);if(changed){setupNotifications();if(user)loadAdminNotifications();}});
 start();
 </script>
+
+<script>
+/* FAMEWEB Shorts module — independent from the existing long-video system */
+(function(){
+ const $s=id=>document.getElementById(id);
+ const shortUrl=s=>db.storage.from('shorts').getPublicUrl(s.storage_path).data.publicUrl;
+ let shortRows=[];
+ async function shortEngagement(id){
+  const [likes,comments,mine]=await Promise.all([
+   db.from('fameweb_short_likes').select('id',{count:'exact',head:true}).eq('short_id',id),
+   db.from('fameweb_short_comments').select('id,content,created_at').eq('short_id',id).order('created_at',{ascending:false}).limit(3),
+   user?db.from('fameweb_short_likes').select('id').eq('short_id',id).eq('user_id',user.id).maybeSingle():Promise.resolve({data:null})
+  ]);
+  return {likes:likes.count||0,comments:comments.data||[],liked:!!mine.data};
+ }
+ async function renderShort(s,box){
+  let p={username:'FAMEWEB creator',avatar_url:null};try{p=await getProfile(s.user_id)}catch(e){}
+  const eng=await shortEngagement(s.id),card=document.createElement('article');card.className='short-card';
+  card.innerHTML=`<video controls playsinline preload="metadata" src="${safe(shortUrl(s))}"></video><div class="short-overlay"><div class="short-user" data-short-user="${safe(s.user_id)}">@${safe(p.username||'creator')}</div><p class="short-title">${safe(s.title||'FAMEWEB Short')}</p><div class="short-meta">${safe(s.hashtags||'')} · ${Number(s.views||0)} views</div></div><div class="short-actions"><button class="short-like" aria-label="Like">${eng.liked?'♥':'♡'}</button><small>${eng.likes}</small><button class="short-comment" aria-label="Comment">💬</button><small>${eng.comments.length}</small><button class="short-share" aria-label="Share">↗</button><small>Share</small><button class="short-follow" aria-label="Follow">＋</button><small>Follow</small><button class="short-report" aria-label="Report">⚑</button><small>Report</small>${user&&user.id===s.user_id?'<button class="short-delete" aria-label="Delete">🗑</button><small>Delete</small>':''}</div>`;
+  const video=card.querySelector('video');video.addEventListener('play',()=>{db.rpc('fameweb_increment_short_views',{p_short_id:s.id}).then(()=>{s.views=(Number(s.views)||0)+1;const meta=card.querySelector('.short-meta');if(meta)meta.textContent=(s.hashtags||'')+' · '+s.views+' views';});},{once:true});
+  card.querySelector('[data-short-user]').onclick=()=>go('/channel/'+encodeURIComponent(s.user_id));
+  card.querySelector('.short-like').onclick=async()=>{if(!user){requireLogin();return;}const q=eng.liked?await db.from('fameweb_short_likes').delete().eq('short_id',s.id).eq('user_id',user.id):await db.from('fameweb_short_likes').insert({short_id:s.id,user_id:user.id});if(q.error){msg(q.error.message);return;}eng.liked=!eng.liked;const b=card.querySelector('.short-like');b.textContent=eng.liked?'♥':'♡';b.nextElementSibling.textContent=Math.max(0,eng.likes+(eng.liked?1:-1));};
+  card.querySelector('.short-comment').onclick=async()=>{if(!user){requireLogin();return;}const value=prompt('Write a comment on this Short:');if(!value||!value.trim())return;const q=await db.from('fameweb_short_comments').insert({short_id:s.id,user_id:user.id,content:value.trim().slice(0,1000)});if(q.error)msg('Comment failed: '+q.error.message);else{msg('Comment added!');card.querySelector('.short-comment').nextElementSibling.textContent=Number(card.querySelector('.short-comment').nextElementSibling.textContent)+1;}};
+  card.querySelector('.short-report').onclick=async()=>{const reason=prompt('Why are you reporting this Short? (Spam, abuse, copyright, other)');if(!reason)return;const q=await db.from('fameweb_short_reports').insert({short_id:s.id,reporter_id:user?.id||null,reason:reason.slice(0,120)});if(q.error)msg('Report failed: '+q.error.message);else msg('Report submitted for review.');};
+  card.querySelector('.short-share').onclick=async()=>{const link=location.origin+'/shorts?short='+encodeURIComponent(s.id);try{if(navigator.share)await navigator.share({title:s.title||'FAMEWEB Short',url:link});else{await navigator.clipboard.writeText(link);msg('Short link copied!');}}catch(e){}};
+  card.querySelector('.short-follow').onclick=async()=>{if(!user){requireLogin();return;}if(user.id===s.user_id){msg('This is your Short.');return;}const q=await db.from('channel_follows').insert({follower_id:user.id,following_id:s.user_id});if(q.error&&q.error.code!=='23505')msg('Follow failed: '+q.error.message);else msg('Creator followed!');};
+  const del=card.querySelector('.short-delete');if(del)del.onclick=async()=>{if(!confirm('Delete this Short permanently?'))return;const q=await db.from('fameweb_shorts').delete().eq('id',s.id).eq('user_id',user.id);if(q.error){msg(q.error.message);return;}await db.storage.from('shorts').remove([s.storage_path]);card.remove();msg('Short deleted.');};
+  box.appendChild(card);
+ }
+ async function loadShorts(target,owner=null){const box=$s(target);if(!box)return;box.innerHTML='<div class="short-empty">Loading Shorts…</div>';let query=db.from('fameweb_shorts').select('*').order('created_at',{ascending:false}).limit(60);if(owner)query=query.eq('user_id',owner);else query=query.eq('is_public',true).eq('status','published');const {data,error}=await query;if(error){box.innerHTML='<div class="short-empty">Shorts could not load. Run the FAMEWEB Shorts SQL setup first.<br>'+safe(error.message)+'</div>';return;}shortRows=data||[];box.innerHTML='';if(!shortRows.length){box.innerHTML='<div class="short-empty">No Shorts yet. Be the first to upload one from Creator Studio!</div>';return;}for(const s of shortRows)await renderShort(s,box);}
+ async function uploadShort(){if(!user){requireLogin();return;}const file=$s('shortFile').files[0],title=$s('shortTitle').value.trim(),hashtags=$s('shortTags').value.trim(),is_public=$s('shortVisibility').value==='true',out=$s('shortUploadMsg'),btn=$s('uploadShortBtn');if(!file){out.textContent='Please choose an MP4 video.';return;}if(!['video/mp4','video/webm'].includes(file.type)||file.size>50*1024*1024){out.textContent='Choose MP4/WebM under 50 MB.';return;}btn.disabled=true;out.textContent='Checking video duration…';try{const temp=document.createElement('video');temp.preload='metadata';const duration=await new Promise((resolve,reject)=>{temp.onloadedmetadata=()=>resolve(temp.duration);temp.onerror=()=>reject(Error('Could not read video.'));temp.src=URL.createObjectURL(file);});URL.revokeObjectURL(temp.src);if(duration>60.5)throw Error('Short must be 60 seconds or less.');out.textContent='Uploading video…';const path=user.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('shorts').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;const ins=await db.from('fameweb_shorts').insert({user_id:user.id,title:title||'Untitled Short',hashtags,storage_path:path,is_public,status:'published'}).select().single();if(ins.error){await db.storage.from('shorts').remove([path]);throw ins.error;}out.textContent='Short uploaded successfully!';$s('shortTitle').value='';$s('shortTags').value='';$s('shortFile').value='';await loadShorts('myShorts',user.id);await loadShorts('profileShorts',user.id);}catch(e){out.textContent='Upload failed: '+e.message;}finally{btn.disabled=false;}}
+ const uploadBtn=$s('uploadShortBtn');if(uploadBtn)uploadBtn.addEventListener('click',uploadShort);
+ const oldOpenChannel=openChannel;openChannel=async function(id,navigate=true){await oldOpenChannel(id,navigate);await loadShorts('channelShorts',id);};
+ document.querySelectorAll('[data-page="shorts"]').forEach(b=>b.addEventListener('click',()=>page('shorts')));
+ const originalPage=page;page=function(name){if(name==='shorts'){go('/shorts');return;}originalPage(name);};
+ const originalRoute=renderRoute;renderRoute=async function(){if(location.pathname==='/shorts'){if(user){try{if(!await verifyAccountAccess(user))return;}catch(e){msg(e.message);return;}}setPageVisibility('shorts');$('sidebar').classList.remove('mobile-open');await loadShorts('shortsFeed');return;}await originalRoute();if(user&&location.pathname==='/studio')await loadShorts('myShorts',user.id);if(user&&location.pathname==='/profile')await loadShorts('profileShorts',user.id);};
+ if(location.pathname==='/shorts')renderRoute();
+})();
+</script>
+
 </body>
 </html>
