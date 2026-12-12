@@ -189,7 +189,6 @@ textarea.field{min-height:110px;resize:vertical}
     <button class="nav-btn" data-page="shorts"><span class="nav-icon">▣</span>Shorts</button>
    <button class="nav-btn" data-page="upload"><span class="nav-icon">＋</span>Create</button>
    <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>Your profile</button>
-   <button class="nav-btn" data-page="studio"><span class="nav-icon">✦</span>Creator Studio</button>
   </aside>
   <main class="content">
    <p id="message" class="status"></p>
@@ -213,7 +212,6 @@ textarea.field{min-height:110px;resize:vertical}
      <button class="primary" id="upload">Upload video</button>
     </div>
    </section>
-   <section id="studioPage" class="hidden"><div class="panel short-form"><h2>▣ Upload a Short</h2><p class="muted">Vertical MP4 video, maximum 60 seconds and 50 MB.</p><input id="shortTitle" class="field" maxlength="100" placeholder="Short title / caption"><input id="shortTags" class="field" maxlength="300" placeholder="Hashtags (e.g. #gaming #minecraft)"><select id="shortVisibility" class="field"><option value="true">Public</option><option value="false">Private</option></select><input id="shortFile" class="field" type="file" accept="video/mp4,video/webm"><button id="uploadShortBtn" class="primary">Upload Short</button><p id="shortUploadMsg" class="status"></p></div><div class="panel"><h2>My Shorts</h2><div id="myShorts"><div class="empty">Your Shorts will appear here.</div></div></div><div class="panel"><h2>✦ Creator Studio — Your Badges</h2><p class="muted">Choose which of your awarded badges you want to display publicly beside your name. Only badges awarded by FAMEWEB can be applied.</p><div id="studioBadges"><div class="empty">Loading your badges...</div></div><p id="studioMessage" class="status"></p></div></section>
    <section id="profilePage" class="hidden">
     <div class="panel">
      <div class="profile-head"><div class="avatar" id="profileAvatar">F</div><div><h2><span id="profileUsername">Your profile</span><span id="profileBadges" class="creator-badges"></span></h2><p class="muted"><span id="profileEmail"></span><span id="profileFullNameBadges" class="creator-badges"></span></p></div></div>
@@ -305,7 +303,6 @@ textarea.field{min-height:110px;resize:vertical}
   <button data-page="shorts"><span>▣</span><span>Shorts</span></button>
   <button data-page="upload"><span>⊕</span><span>Create</span></button>
   <button data-page="profile"><span>◉</span><span>You</span></button>
-  <button data-page="studio"><span>✦</span><span>Studio</span></button>
  </nav>
 </section>
 
@@ -407,10 +404,10 @@ async function verifyAccountAccess(u){
 }
 function showApp(){document.querySelector('#auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');hideAuthModal();renderRoute();}
 function go(path,replace=false){if(replace)history.replaceState({},'',path);else if(location.pathname!==path)history.pushState({},'',path);renderRoute();}
-function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/terms')return {page:'terms'};if(p==='/privacy')return {page:'privacy'};if(p==='/about')return {page:'about'};if(p==='/contact')return {page:'contact'};if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/shorts')return {page:'shorts'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p==='/studio')return {page:'studio'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
-function setPageVisibility(name){['home','reels','shorts','upload','profile','studio','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
-async function renderRoute(){if(user){try{if(!await verifyAccountAccess(user)){go('/',true);return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;setupNotifications();go('/',true);return;}}const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home'){await loadSpotlightsFeed();await loadVideos('homeFeed');}if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='shorts')await loadShorts('shortsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='studio'){if(!user){requireLogin();go('/',true);return;}await loadStudioBadges();}if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
-function page(name){const paths={home:'/',reels:'/videos',shorts:'/shorts',upload:'/upload',profile:'/profile',studio:'/studio'};go(paths[name]||'/');}
+function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/terms')return {page:'terms'};if(p==='/privacy')return {page:'privacy'};if(p==='/about')return {page:'about'};if(p==='/contact')return {page:'contact'};if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/shorts')return {page:'shorts'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
+function setPageVisibility(name){['home','reels','shorts','upload','profile','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
+async function renderRoute(){if(user){try{if(!await verifyAccountAccess(user)){go('/',true);return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;setupNotifications();go('/',true);return;}}const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home'){await loadSpotlightsFeed();await loadVideos('homeFeed');}if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='shorts')await loadShorts('shortsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
+function page(name){const paths={home:'/',reels:'/videos',shorts:'/shorts',upload:'/upload',profile:'/profile'};go(paths[name]||'/');}
 const legalPaths={terms:'/terms',privacy:'/privacy',about:'/about',contact:'/contact',home:'/'};document.querySelectorAll('[data-legal-link]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(legalPaths[a.dataset.legalLink]||'/');}));$('footerYear').textContent=new Date().getFullYear();
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
 $('topUpload').onclick=()=>page('upload');$('menuToggle').onclick=()=>$('sidebar').classList.toggle('mobile-open');
@@ -495,21 +492,6 @@ async function getAppliedBadges(userId){
  const {data,error}=await db.rpc('fameweb_get_applied_badges',{p_user_id:userId});
  if(error)throw error;const list=data||[];badgeCache.set(userId,list);return list;
 }
-async function loadStudioBadges(){
- const box=$('studioBadges');$('studioMessage').textContent='';box.innerHTML='<div class="empty">Loading your badges...</div>';
- try{
-  const {data,error}=await db.from('fameweb_creator_badges').select('id,badge_type,is_applied,awarded_at').eq('user_id',user.id).order('awarded_at',{ascending:false});
-  if(error)throw error;
-  if(!data?.length){box.innerHTML='<div class="empty">You have not received any badges yet. Badges awarded by FAMEWEB will appear here.</div>';return;}
-  box.innerHTML=data.map(b=>{const m=BADGE_META[b.badge_type]||['✦','green'];return `<label class="studio-badge-row"><span class="studio-badge-info"><span class="creator-badge ${m[1]}" title="${safe(b.badge_type)}">${safe(m[0])}</span><span><b>${safe(b.badge_type)}</b><small>Awarded ${new Date(b.awarded_at).toLocaleDateString()}</small></span></span><input class="badge-check" type="checkbox" data-apply-badge="${safe(b.id)}" ${b.is_applied?'checked':''} aria-label="Display ${safe(b.badge_type)} badge"></label>`;}).join('');
-  box.querySelectorAll('[data-apply-badge]').forEach(ch=>ch.addEventListener('change',async()=>{
-   ch.disabled=true;const {error}=await db.rpc('fameweb_creator_apply_badge',{p_badge_id:ch.dataset.applyBadge,p_apply:ch.checked});ch.disabled=false;
-   if(error){ch.checked=!ch.checked;$('studioMessage').textContent='Could not update badge: '+error.message;return;}
-   badgeCache.delete(user.id);$('studioMessage').textContent=ch.checked?'Badge applied to your public profile.':'Badge hidden from your public profile.';
-   await refreshVisibleBadges();
-  }));
- }catch(e){box.innerHTML=`<div class="empty">Could not load badges: ${safe(e.message)}</div>`;}
-}
 async function refreshVisibleBadges(){badgeCache.delete(user?.id);if(currentPage==='profile')await loadProfile();if(currentPage==='channel'&&currentChannelId)await refreshChannelBadgeSlots(currentChannelId);if(currentPage==='watch'&&currentVideo)await refreshWatchBadgeSlots(currentVideo.user_id);}
 async function refreshChannelBadgeSlots(userId){const b=await getAppliedBadges(userId);$('channelNameBadges').innerHTML=badgeHTML(b);$('channelHandleBadges').innerHTML=badgeHTML(b);}
 async function refreshWatchBadgeSlots(userId){const b=await getAppliedBadges(userId);$('watchCreatorBadges').innerHTML=badgeHTML(b);$('watchHandleBadges').innerHTML=badgeHTML(b);}
@@ -520,7 +502,7 @@ async function showAdminNotice(n){
   $('adminNoticeStar').classList.add('celebration-star');$('adminNoticeClose').textContent='Awesome!';
   $('adminNoticeClose').onclick=()=>{
    $('adminNoticeClose').disabled=true;$('adminNoticeTitle').textContent='Amazing!';$('adminNoticeMessage').textContent='Your badge is ready...';$('adminNoticeStar').textContent='🎉';
-   setTimeout(()=>{$('adminNoticeTitle').textContent='Check Your Studio';$('adminNoticeMessage').textContent='Open Creator Studio and apply your new badge to display it beside your name.';$('adminNoticeClose').textContent='Open Studio';$('adminNoticeClose').disabled=false;$('adminNoticeClose').onclick=()=>{modal.classList.add('hidden');go('/studio');};},2500);
+   setTimeout(()=>{$('adminNoticeTitle').textContent='FAMEDTD Creator Studio';$('adminNoticeMessage').textContent='Open FAMEDTD Creator Studio to manage and display your new badge.';$('adminNoticeClose').textContent='Close';$('adminNoticeClose').disabled=false;$('adminNoticeClose').onclick=()=>modal.classList.add('hidden');},2500);
   };
  }else{
   $('adminNoticeStar').classList.remove('celebration-star');$('adminNoticeClose').textContent='Okay';$('adminNoticeClose').disabled=false;$('adminNoticeClose').onclick=()=>modal.classList.add('hidden');
@@ -588,13 +570,12 @@ start();
   const del=card.querySelector('.short-delete');if(del)del.onclick=async()=>{if(!confirm('Delete this Short permanently?'))return;const q=await db.from('fameweb_shorts').delete().eq('id',s.id).eq('user_id',user.id);if(q.error){msg(q.error.message);return;}await db.storage.from('shorts').remove([s.storage_path]);card.remove();msg('Short deleted.');};
   box.appendChild(card);
  }
- async function loadShorts(target,owner=null){const box=$s(target);if(!box)return;box.innerHTML='<div class="short-empty">Loading Shorts…</div>';let query=db.from('fameweb_shorts').select('*').order('created_at',{ascending:false}).limit(60);if(owner)query=query.eq('user_id',owner);else query=query.eq('is_public',true).eq('status','published');const {data,error}=await query;if(error){box.innerHTML='<div class="short-empty">Shorts could not load. Run the FAMEWEB Shorts SQL setup first.<br>'+safe(error.message)+'</div>';return;}shortRows=data||[];box.innerHTML='';if(!shortRows.length){box.innerHTML='<div class="short-empty">No Shorts yet. Be the first to upload one from Creator Studio!</div>';return;}for(const s of shortRows)await renderShort(s,box);}
- async function uploadShort(){if(!user){requireLogin();return;}const file=$s('shortFile').files[0],title=$s('shortTitle').value.trim(),hashtags=$s('shortTags').value.trim(),is_public=$s('shortVisibility').value==='true',out=$s('shortUploadMsg'),btn=$s('uploadShortBtn');if(!file){out.textContent='Please choose an MP4 video.';return;}if(!['video/mp4','video/webm'].includes(file.type)||file.size>50*1024*1024){out.textContent='Choose MP4/WebM under 50 MB.';return;}btn.disabled=true;out.textContent='Checking video duration…';try{const temp=document.createElement('video');temp.preload='metadata';const duration=await new Promise((resolve,reject)=>{temp.onloadedmetadata=()=>resolve(temp.duration);temp.onerror=()=>reject(Error('Could not read video.'));temp.src=URL.createObjectURL(file);});URL.revokeObjectURL(temp.src);if(duration>60.5)throw Error('Short must be 60 seconds or less.');out.textContent='Uploading video…';const path=user.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('shorts').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;const ins=await db.from('fameweb_shorts').insert({user_id:user.id,title:title||'Untitled Short',hashtags,storage_path:path,is_public,status:'published'}).select().single();if(ins.error){await db.storage.from('shorts').remove([path]);throw ins.error;}out.textContent='Short uploaded successfully!';$s('shortTitle').value='';$s('shortTags').value='';$s('shortFile').value='';await loadShorts('myShorts',user.id);await loadShorts('profileShorts',user.id);}catch(e){out.textContent='Upload failed: '+e.message;}finally{btn.disabled=false;}}
- const uploadBtn=$s('uploadShortBtn');if(uploadBtn)uploadBtn.addEventListener('click',uploadShort);
+ async function loadShorts(target,owner=null){const box=$s(target);if(!box)return;box.innerHTML='<div class="short-empty">Loading Shorts…</div>';let query=db.from('fameweb_shorts').select('*').order('created_at',{ascending:false}).limit(60);if(owner)query=query.eq('user_id',owner);else query=query.eq('is_public',true).eq('status','published');const {data,error}=await query;if(error){box.innerHTML='<div class="short-empty">Shorts could not load. Run the FAMEWEB Shorts SQL setup first.<br>'+safe(error.message)+'</div>';return;}shortRows=data||[];box.innerHTML='';if(!shortRows.length){box.innerHTML='<div class="short-empty">No Shorts have been published yet.</div>';return;}for(const s of shortRows)await renderShort(s,box);}
+
  const oldOpenChannel=openChannel;openChannel=async function(id,navigate=true){await oldOpenChannel(id,navigate);await loadShorts('channelShorts',id);};
  document.querySelectorAll('[data-page="shorts"]').forEach(b=>b.addEventListener('click',()=>page('shorts')));
  const originalPage=page;page=function(name){if(name==='shorts'){go('/shorts');return;}originalPage(name);};
- const originalRoute=renderRoute;renderRoute=async function(){if(location.pathname==='/shorts'){if(user){try{if(!await verifyAccountAccess(user))return;}catch(e){msg(e.message);return;}}setPageVisibility('shorts');$('sidebar').classList.remove('mobile-open');await loadShorts('shortsFeed');return;}await originalRoute();if(user&&location.pathname==='/studio')await loadShorts('myShorts',user.id);if(user&&location.pathname==='/profile')await loadShorts('profileShorts',user.id);};
+ const originalRoute=renderRoute;renderRoute=async function(){if(location.pathname==='/shorts'){if(user){try{if(!await verifyAccountAccess(user))return;}catch(e){msg(e.message);return;}}setPageVisibility('shorts');$('sidebar').classList.remove('mobile-open');await loadShorts('shortsFeed');return;}await originalRoute();if(user&&location.pathname==='/profile')await loadShorts('profileShorts',user.id);};
  if(location.pathname==='/shorts')renderRoute();
 })();
 </script>
