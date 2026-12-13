@@ -1,0 +1,37 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "FAMEWEB",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "fameweb",
+  "start_url": "/",
+  "theme_color": "#0f0f0f",
+  "categories": [
+    "entertainment",
+    "network",
+    "social",
+    "social networking"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
