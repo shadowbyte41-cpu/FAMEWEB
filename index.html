@@ -607,24 +607,19 @@ function page(name){
   profile:'/profile'
  };
 
- go(paths[name]||'/');
+go(paths[name] || '/');
 }
 
-const legalPaths={
- terms:'/terms',
- privacy:'/privacy',
- about:'/about',
- contact:'/contact',
- home:'/'
-};
+document.querySelectorAll('[data-legal-link]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
 
-document.querySelectorAll('[data-legal-link]').forEach(a=>{
- a.addEventListener('click',e=>{
-  e.preventDefault();
-  go(legalPaths[a.dataset.legalLink]||'/');
- });
+    const pageName = a.dataset.legalLink;
+    const targetPath = paths[pageName] || '/';
+
+    go(targetPath);
+  });
 });
-
 $('footerYear').textContent=new Date().getFullYear();
 
 document.querySelectorAll('[data-page]').forEach(b=>{
