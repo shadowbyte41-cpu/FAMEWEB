@@ -499,10 +499,143 @@ function go(path,replace=false){
  if(typeof famewebRouteSEO==='function'){
   famewebRouteSEO();
  }
+
+function showApp(){
+ document.querySelector('#auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('logout').classList.remove('hidden');
+ hideAuthModal();
  renderRoute();
-}{if(replace)history.replaceState({},'',path);else if(location.pathname!==path)history.pushState({},'',path);fif(typeof famewebRouteSEO==='function')famewebRouteSEO();renderRoute();}
-function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/terms')return {page:'terms'};if(p==='/privacy')return {page:'privacy'};if(p==='/about')return {page:'about'};if(p==='/contact')return {page:'contact'};if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/shorts')return {page:'shorts'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
-function setPageVisibility(name){['home','reels','shorts','upload','profile','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
+}
+
+function go(path,replace=false){
+ if(replace){
+  history.replaceState({},'',path);
+ }else if(location.pathname!==path){
+  history.pushState({},'',path);
+ }
+
+ if(typeof famewebRouteSEO==='function'){
+  famewebRouteSEO();
+ }
+
+ renderRoute();
+}
+
+function routeFromLocation(){
+ const p=decodeURI(location.pathname);
+
+ if(p==='/terms')return {page:'terms'};
+ if(p==='/privacy')return {page:'privacy'};
+ if(p==='/about')return {page:'about'};
+ if(p==='/contact')return {page:'contact'};
+ if(p==='/videos'||p==='/reels')return {page:'reels'};
+ if(p==='/shorts')return {page:'shorts'};
+ if(p==='/upload'||p==='/create')return {page:'upload'};
+ if(p==='/profile')return {page:'profile'};
+ if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};
+ if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};
+
+ return {page:'home'};
+}
+
+function setPageVisibility(name){
+ ['home','reels','shorts','upload','profile','channel','watch','terms','privacy','about','contact'].forEach(p=>{
+  $(p+'Page').classList.toggle('hidden',p!==name);
+ });
+
+ document.querySelectorAll('[data-page]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===name);
+ });
+
+ currentPage=name;
+}
+
+async function renderRoute(){
+ if(user){
+  try{
+   if(!await verifyAccountAccess(user)){
+    go('/',true);
+    return;
+   }
+  }catch(e){
+   msg('Account status check failed: '+e.message);
+   await db.auth.signOut();
+   user=null;
+   setupNotifications();
+   go('/',true);
+   return;
+  }
+ }
+
+ const r=routeFromLocation();
+ setPageVisibility(r.page);
+ $('sidebar').classList.remove('mobile-open');
+ msg('');
+
+ if(r.page==='home'){
+  await loadSpotlightsFeed();
+  await loadVideos('homeFeed');
+ }
+
+ if(r.page==='reels')await loadVideos('reelsFeed');
+ if(r.page==='shorts')await loadShorts('shortsFeed');
+
+ if(r.page==='upload'&&!user){
+  requireLogin();
+  go('/',true);
+  return;
+ }
+
+ if(r.page==='profile'&&!user){
+  requireLogin();
+  go('/',true);
+  return;
+ }
+
+ if(r.page==='profile')await loadProfileAndVideos();
+ if(r.page==='channel')await openChannel(r.id,false);
+ if(r.page==='watch')await openWatch(r.id);
+}
+
+function page(name){
+ const paths={
+  home:'/',
+  reels:'/videos',
+  shorts:'/shorts',
+  upload:'/upload',
+  profile:'/profile'
+ };
+
+ go(paths[name]||'/');
+}
+
+const legalPaths={
+ terms:'/terms',
+ privacy:'/privacy',
+ about:'/about',
+ contact:'/contact',
+ home:'/'
+};
+
+document.querySelectorAll('[data-legal-link]').forEach(a=>{
+ a.addEventListener('click',e=>{
+  e.preventDefault();
+  go(legalPaths[a.dataset.legalLink]||'/');
+ });
+});
+
+$('footerYear').textContent=new Date().getFullYear();
+
+document.querySelectorAll('[data-page]').forEach(b=>{
+ b.addEventListener('click',()=>page(b.dataset.page));
+});
+
+$('topUpload').onclick=()=>page('upload');
+$('menuToggle').onclick=()=>$('sidebar').classList.toggle('mobile-open');
+
+window.addEventListener('popstate',()=>renderRoute());
+{['home','reels','shorts','upload','profile','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
 async function renderRoute(){if(user){try{if(!await verifyAccountAccess(user)){go('/',true);return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;setupNotifications();go('/',true);return;}}const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home'){await loadSpotlightsFeed();await loadVideos('homeFeed');}if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='shorts')await loadShorts('shortsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
 function page(name){const paths={home:'/',reels:'/videos',shorts:'/shorts',upload:'/upload',profile:'/profile'};go(paths[name]||'/');}
 const legalPaths={terms:'/terms',privacy:'/privacy',about:'/about',contact:'/contact',home:'/'};document.querySelectorAll('[data-legal-link]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(legalPaths[a.dataset.legalLink]||'/');}));$('footerYear').textContent=new Date().getFullYear();
