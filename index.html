@@ -1,12 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<title>FAMEWEB - Discover, Watch & Share Videos</title>
+
+<meta name="description" content="FAMEWEB is a platform for video creators. Discover videos, watch Shorts, share your content, grow your audience and connect with creators.">
+
+<meta name="keywords" content="FAMEWEB, video sharing platform, content creators, gaming videos, YouTube alternative, video creators, Shorts, creator community">
+
+<meta name="robots" content="index, follow">
+
+<meta name="author" content="FAMEWEB">
+
+<link rel="canonical" href="https://fameweb.vercel.app/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="FAMEWEB - Discover & Share Videos">
+<meta property="og:description" content="Watch videos, discover creators and share your content on FAMEWEB.">
+<meta property="og:url" content="https://fameweb.vercel.app/">
+<meta property="og:site_name" content="FAMEWEB">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FAMEWEB - Discover & Share Videos">
+<meta name="twitter:description" content="Discover creators, watch videos and grow your audience on FAMEWEB.">
  <link rel="manifest" href="/manifest.json">
  <meta name="theme-color" content="#0f0f0f">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f0f0f">
-<title>FAMEWEB</title>
+<title>FAMEWEB - Discover, Watch & Share Videos</title>
+
+<meta name="description" content="FAMEWEB is a platform for video creators. Discover videos, watch Shorts, share your content, grow your audience and connect with creators.">
+
+<meta name="keywords" content="FAMEWEB, video sharing platform, content creators, gaming videos, YouTube alternative, video creators, Shorts, creator community">
+
+<meta name="robots" content="index, follow">
+
+<meta name="author" content="FAMEWEB">
+
+<link rel="canonical" href="https://fameweb.vercel.app/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="FAMEWEB - Discover & Share Videos">
+<meta property="og:description" content="Watch videos, discover creators and share your content on FAMEWEB.">
+<meta property="og:url" content="https://fameweb.vercel.app/">
+<meta property="og:site_name" content="FAMEWEB">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FAMEWEB - Discover & Share Videos">
+<meta name="twitter:description" content="Discover creators, watch videos and grow your audience on FAMEWEB.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0f0f0f;--panel:#181818;--panel2:#222;--text:#f5f5f5;--muted:#aaa;--line:#303030;--accent:#a78bfa;--accent2:#7c3aed}
@@ -449,7 +490,7 @@ async function verifyAccountAccess(u){
  return true;
 }
 function showApp(){document.querySelector('#auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');hideAuthModal();renderRoute();}
-function go(path,replace=false){if(replace)history.replaceState({},'',path);else if(location.pathname!==path)history.pushState({},'',path);renderRoute();}
+function go(path,replace=false){if(replace)history.replaceState({},'',path);else if(location.pathname!==path)history.pushState({},'',path);famewebRouteSEO();renderRoute();}
 function routeFromLocation(){const p=decodeURI(location.pathname);if(p==='/terms')return {page:'terms'};if(p==='/privacy')return {page:'privacy'};if(p==='/about')return {page:'about'};if(p==='/contact')return {page:'contact'};if(p==='/videos'||p==='/reels')return {page:'reels'};if(p==='/shorts')return {page:'shorts'};if(p==='/upload'||p==='/create')return {page:'upload'};if(p==='/profile')return {page:'profile'};if(p.startsWith('/channel/'))return {page:'channel',id:p.split('/')[2]};if(p.startsWith('/watch/'))return {page:'watch',id:p.split('/')[2]};return {page:'home'};}
 function setPageVisibility(name){['home','reels','shorts','upload','profile','channel','watch','terms','privacy','about','contact'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;}
 async function renderRoute(){if(user){try{if(!await verifyAccountAccess(user)){go('/',true);return;}}catch(e){msg('Account status check failed: '+e.message);await db.auth.signOut();user=null;setupNotifications();go('/',true);return;}}const r=routeFromLocation();setPageVisibility(r.page);$('sidebar').classList.remove('mobile-open');msg('');if(r.page==='home'){await loadSpotlightsFeed();await loadVideos('homeFeed');}if(r.page==='reels')await loadVideos('reelsFeed');if(r.page==='shorts')await loadShorts('shortsFeed');if(r.page==='upload'&&!user){requireLogin();go('/',true);return;}if(r.page==='upload'){}if(r.page==='profile'&&!user){requireLogin();go('/',true);return;}if(r.page==='profile')await loadProfileAndVideos();if(r.page==='channel')await openChannel(r.id,false);if(r.page==='watch')await openWatch(r.id);}
